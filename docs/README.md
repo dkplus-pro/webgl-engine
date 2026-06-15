@@ -1,8 +1,24 @@
-# JS 3D WebGL ECS 游戏引擎课程计划
+# JS 3D WebGL ECS 游戏引擎课程
 
-本仓库计划从零实现一个 JavaScript/TypeScript 3D 游戏引擎：底层使用 WebGL，架构采用 ECS（Entity Component System），工程采用 Turborepo monorepo。
+本仓库从零实现一个 JavaScript/TypeScript 3D 游戏引擎：底层使用 WebGL，架构逐步演进到 ECS（Entity Component System），工程采用 pnpm workspace + Turborepo monorepo。
 
-> Phase 0 + Phase 1 已开始实现：仓库包含 monorepo 基线、`@webgl-engine/render-webgl` 与第一个 Next.js demo。
+当前已完成 Phase 0 + Phase 1 基线：
+
+- 根目录 workspace、Turbo、TypeScript、ESLint、Vitest、Rollup 工具链。
+- `packages/render-webgl` 可发布 package 形态，输出 ESM 与 `.d.ts`。
+- `apps/demo-01-render-bootstrap` Next.js demo，通过 public package export 绘制第一帧三角形。
+- `docs/course/lesson-00-monorepo-baseline.md` 与 `docs/course/lesson-01-render-bootstrap.md`。
+
+## 常用命令
+
+```bash
+pnpm install
+pnpm build
+pnpm typecheck
+pnpm test
+pnpm lint
+pnpm --filter demo-01-render-bootstrap dev
+```
 
 ## 目标
 
@@ -18,12 +34,13 @@
 - [项目总方案](./project-plan.md)
 - [架构与 package 边界](./architecture/engine-architecture.md)
 - [课程课时路线图](./course/lesson-roadmap.md)
-- [Lesson 00 — Monorepo baseline](./course/lesson-00-repo-baseline.md)
-- [Lesson 01 — WebGL render bootstrap](./course/lesson-01-render-bootstrap.md)
+- [Lesson 00：Monorepo 与工程基线](./course/lesson-00-monorepo-baseline.md)
+- [Lesson 01：WebGL 渲染启动](./course/lesson-01-render-bootstrap.md)
 
 ## 推荐阅读顺序
 
 1. 先看 `project-plan.md` 了解阶段、demo 和验收规则。
 2. 再看 `architecture/engine-architecture.md` 了解 monorepo、包职责和 API 边界。
-3. 再看 `course/lesson-roadmap.md`，把每个实现模块映射到课程课时与提交节奏。
-4. 最后按 `lesson-00-repo-baseline.md` 与 `lesson-01-render-bootstrap.md` 复现 Phase 0/1。
+3. 阅读 Lesson 00，理解 workspace 与验证命令。
+4. 阅读 Lesson 01，运行第一个 WebGL demo。
+5. 回到 `course/lesson-roadmap.md`，把后续模块映射到课程课时与提交节奏。

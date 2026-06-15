@@ -1,32 +1,39 @@
-import js from "@eslint/js";
-import globals from "globals";
-import tseslint from "typescript-eslint";
+import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default [
   {
     ignores: [
-      "**/dist/**",
-      "**/.next/**",
-      "**/coverage/**",
-      "node_modules/**",
-      "pnpm-lock.yaml"
+      '**/dist/**',
+      '**/.next/**',
+      '**/next-env.d.ts',
+      '**/node_modules/**',
+      'pnpm-lock.yaml'
     ]
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["**/*.{ts,tsx,js,mjs}"],
+    files: ['**/*.{ts,tsx}'],
     languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
       globals: {
         ...globals.browser,
-        ...globals.node
+        ...globals.node,
+        ...globals.es2022
       }
     },
+    plugins: {
+      'react-hooks': reactHooks
+    },
     rules: {
-      "no-undef": "off",
-      "@typescript-eslint/no-empty-object-type": "off"
+      ...reactHooks.configs.recommended.rules,
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { "argsIgnorePattern": '^_', "varsIgnorePattern": '^_' }
+      ]
     }
   }
-);
+];

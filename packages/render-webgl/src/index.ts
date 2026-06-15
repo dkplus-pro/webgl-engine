@@ -1,83 +1,71 @@
-export type Color = readonly [red: number, green: number, blue: number, alpha: number];
+export type WebGLContext = WebGLRenderingContext | WebGL2RenderingContext;
+export type WebGLContextType = 'webgl2' | 'webgl' | 'experimental-webgl';
 
-export interface WebGLCapabilities {
-  readonly version: "webgl2" | "webgl1";
-  readonly maxTextureSize: number;
-  readonly maxVertexAttribs: number;
-  readonly renderer: string | null;
-  readonly vendor: string | null;
+export interface ColorRGBA {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+  readonly a: number;
 }
 
-export interface WebGLSupportResult {
+export interface WebGLSupportStatus {
   readonly supported: boolean;
-  readonly version: "webgl2" | "webgl1" | null;
-  readonly error: string | null;
+  readonly contextType?: WebGLContextType;
+  readonly error?: string;
 }
 
 export interface RendererOptions {
   readonly canvas: HTMLCanvasElement;
   readonly preferWebGL2?: boolean;
-  readonly attributes?: WebGLContextAttributes;
+  readonly clearColor?: ColorRGBA;
 }
 
-export interface ShaderSources {
-  readonly vertex: string;
-  readonly fragment: string;
+export interface ShaderProgramSource {
+  readonly vertexSource: string;
+  readonly fragmentSource: string;
+  readonly label?: string;
 }
 
-export interface VertexAttributeLayout {
-  readonly name: string;
-  readonly size: 1 | 2 | 3 | 4;
-  readonly stride?: number;
-  readonly offset?: number;
-}
-
-export interface DrawArraysOptions {
-  readonly program: WebGLProgram;
-  readonly vertexBuffer: WebGLBuffer;
-  readonly attributes: readonly VertexAttributeLayout[];
-  readonly vertexCount: number;
-  readonly mode?: number;
-}
-
-export interface RenderStats {
-  readonly frame: number;
-  readonly drawCalls: number;
-}
-
-export interface WebGLRenderer {
-  readonly canvas: HTMLCanvasElement;
-  readonly gl: WebGLRenderingContext | WebGL2RenderingContext;
-  readonly capabilities: WebGLCapabilities;
-  readonly stats: RenderStats;
-  resizeToDisplaySize(devicePixelRatio?: number): boolean;
-  clear(color?: Color): void;
-  createProgram(sources: ShaderSources): WebGLProgram;
-  createVertexBuffer(data: Float32Array): WebGLBuffer;
-  drawArrays(options: DrawArraysOptions): void;
-  drawTriangle(): void;
+export interface BufferHandle {
+  readonly buffer: WebGLBuffer;
+  readonly target: number;
+  readonly usage: number;
+  readonly length: number;
   dispose(): void;
 }
 
-export interface TriangleLoopCallbacks {
-  readonly onFrame?: (stats: RenderStats) => void;
+export interface DrawPrimitive {
+  draw(): void;
+  dispose(): void;
+}
+
+export interface RenderFrameInfo {
+  readonly frameCount: number;
+  readonly contextType: WebGLContextType;
+  readonly time: number;
+}
+
+export interface RenderBootstrapOptions extends RendererOptions {
+  readonly onFrame?: (info: RenderFrameInfo) => void;
   readonly onError?: (error: Error) => void;
 }
 
-export interface TriangleLoopHandle {
+export interface RenderBootstrapController {
   readonly renderer: WebGLRenderer;
+  readonly contextType: WebGLContextType;
+  readonly status: 'running' | 'disposed';
+  readonly frameCount: number;
   dispose(): void;
 }
 
-const DEFAULT_CLEAR_COLOR: Color = [0.05, 0.07, 0.12, 1];
-const TRIANGLE_VERTICES = new Float32Array([
-  0, 0.65, 1, 0.25, 0.25,
-  -0.65, -0.55, 0.25, 1, 0.45,
-  0.65, -0.55, 0.25, 0.45, 1
+const DEFAULT_CLEAR_COLOR: ColorRGBA = { r: 0.04, g: 0.07, b: 0.12, a: 1 };
+const DEFAULT_TRIANGLE_VERTICES = new Float32Array([
+  0, 0.72, 1, 0.35, 0.25,
+  -0.72, -0.58, 0.2, 0.75, 1,
+  0.72, -0.58, 0.45, 1, 0.45
 ]);
 
-const TRIANGLE_SHADERS: ShaderSources = {
-  vertex: `
+const DEFAULT_VERTEX_SHADER = `
 attribute vec2 a_position;
 attribute vec3 a_color;
 varying vec3 v_color;
@@ -86,283 +74,345 @@ void main() {
   v_color = a_color;
   gl_Position = vec4(a_position, 0.0, 1.0);
 }
-`,
-  fragment: `
+`;
+
+const DEFAULT_FRAGMENT_SHADER = `
 precision mediump float;
 varying vec3 v_color;
 
 void main() {
   gl_FragColor = vec4(v_color, 1.0);
 }
-`
-};
+`;
 
-class WebGLRendererImpl implements WebGLRenderer {
+export class WebGLEngineError extends Error {
+  constructor(message: string, readonly cause?: unknown) {
+    super(message);
+    this.name = 'WebGLEngineError';
+  }
+}
+
+export class WebGLRenderer {
   readonly canvas: HTMLCanvasElement;
-  readonly gl: WebGLRenderingContext | WebGL2RenderingContext;
-  readonly capabilities: WebGLCapabilities;
+  readonly gl: WebGLContext;
+  readonly contextType: WebGLContextType;
+  private disposed = false;
+  private frames = 0;
+  private clearColor: ColorRGBA;
 
-  #stats: { frame: number; drawCalls: number } = { frame: 0, drawCalls: 0 };
-  #resources: {
-    programs: WebGLProgram[];
-    buffers: WebGLBuffer[];
-  } = { programs: [], buffers: [] };
-  #triangle: { program: WebGLProgram; vertexBuffer: WebGLBuffer } | null = null;
-  #disposed = false;
+  constructor(options: RendererOptions) {
+    this.canvas = options.canvas;
+    this.clearColor = options.clearColor ?? DEFAULT_CLEAR_COLOR;
+    const context = getWebGLContext(options.canvas, options.preferWebGL2 ?? true);
 
-  constructor(canvas: HTMLCanvasElement, gl: WebGLRenderingContext | WebGL2RenderingContext, version: "webgl2" | "webgl1") {
-    this.canvas = canvas;
-    this.gl = gl;
-    this.capabilities = readCapabilities(gl, version);
+    if (!context) {
+      throw new WebGLEngineError('WebGL is not supported by this browser or canvas.');
+    }
+
+    this.gl = context.gl;
+    this.contextType = context.type;
+    this.gl.enable(this.gl.DEPTH_TEST);
   }
 
-  get stats(): RenderStats {
-    return { frame: this.#stats.frame, drawCalls: this.#stats.drawCalls };
+  get frameCount(): number {
+    return this.frames;
+  }
+
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
+
+  setClearColor(color: ColorRGBA): void {
+    this.assertActive();
+    this.clearColor = color;
   }
 
   resizeToDisplaySize(devicePixelRatio = globalThis.devicePixelRatio || 1): boolean {
-    this.#assertActive();
-    const width = Math.max(1, Math.floor(this.canvas.clientWidth * devicePixelRatio));
-    const height = Math.max(1, Math.floor(this.canvas.clientHeight * devicePixelRatio));
+    this.assertActive();
+    const width = Math.max(1, Math.floor((this.canvas.clientWidth || this.canvas.width || 1) * devicePixelRatio));
+    const height = Math.max(1, Math.floor((this.canvas.clientHeight || this.canvas.height || 1) * devicePixelRatio));
+
     if (this.canvas.width === width && this.canvas.height === height) {
       return false;
     }
+
     this.canvas.width = width;
     this.canvas.height = height;
-    this.gl.viewport(0, 0, width, height);
     return true;
   }
 
-  clear(color: Color = DEFAULT_CLEAR_COLOR): void {
-    this.#assertActive();
-    const [red, green, blue, alpha] = color;
-    this.gl.clearColor(red, green, blue, alpha);
-    this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
+  clear(): void {
+    this.assertActive();
+    const { gl } = this;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(this.clearColor.r, this.clearColor.g, this.clearColor.b, this.clearColor.a);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   }
 
-  createProgram(sources: ShaderSources): WebGLProgram {
-    this.#assertActive();
-    const vertexShader = compileShader(this.gl, this.gl.VERTEX_SHADER, sources.vertex, "vertex");
-    const fragmentShader = compileShader(this.gl, this.gl.FRAGMENT_SHADER, sources.fragment, "fragment");
-    const program = this.gl.createProgram();
-    if (!program) {
-      throw new Error("Unable to allocate WebGL program.");
-    }
-
-    this.gl.attachShader(program, vertexShader);
-    this.gl.attachShader(program, fragmentShader);
-    this.gl.linkProgram(program);
-    this.gl.deleteShader(vertexShader);
-    this.gl.deleteShader(fragmentShader);
-
-    if (!this.gl.getProgramParameter(program, this.gl.LINK_STATUS)) {
-      const log = this.gl.getProgramInfoLog(program) || "No linker log was provided.";
-      this.gl.deleteProgram(program);
-      throw new Error(`WebGL program link failed: ${log}`);
-    }
-
-    this.#resources.programs.push(program);
-    return program;
-  }
-
-  createVertexBuffer(data: Float32Array): WebGLBuffer {
-    this.#assertActive();
-    if (data.length === 0) {
-      throw new Error("Vertex buffer data must not be empty.");
-    }
-    const buffer = this.gl.createBuffer();
-    if (!buffer) {
-      throw new Error("Unable to allocate WebGL vertex buffer.");
-    }
-    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, buffer);
-    this.gl.bufferData(this.gl.ARRAY_BUFFER, data, this.gl.STATIC_DRAW);
-    this.#resources.buffers.push(buffer);
-    return buffer;
-  }
-
-  drawArrays(options: DrawArraysOptions): void {
-    this.#assertActive();
-    if (options.vertexCount <= 0) {
-      throw new Error("drawArrays vertexCount must be greater than zero.");
-    }
-
-    this.gl.useProgram(options.program);
-    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, options.vertexBuffer);
-
-    for (const attribute of options.attributes) {
-      const location = this.gl.getAttribLocation(options.program, attribute.name);
-      if (location < 0) {
-        throw new Error(`WebGL attribute '${attribute.name}' was not found in the linked program.`);
-      }
-      this.gl.enableVertexAttribArray(location);
-      this.gl.vertexAttribPointer(
-        location,
-        attribute.size,
-        this.gl.FLOAT,
-        false,
-        attribute.stride ?? 0,
-        attribute.offset ?? 0
-      );
-    }
-
-    this.gl.drawArrays(options.mode ?? this.gl.TRIANGLES, 0, options.vertexCount);
-    this.#stats.drawCalls += 1;
-  }
-
-  drawTriangle(): void {
-    this.#assertActive();
-    this.resizeToDisplaySize();
-    this.clear();
-    this.#triangle ??= {
-      program: this.createProgram(TRIANGLE_SHADERS),
-      vertexBuffer: this.createVertexBuffer(TRIANGLE_VERTICES)
-    };
-    this.drawArrays({
-      program: this.#triangle.program,
-      vertexBuffer: this.#triangle.vertexBuffer,
-      vertexCount: 3,
-      attributes: [
-        { name: "a_position", size: 2, stride: 20, offset: 0 },
-        { name: "a_color", size: 3, stride: 20, offset: 8 }
-      ]
-    });
-    this.#stats.frame += 1;
+  draw(primitive: DrawPrimitive): void {
+    this.assertActive();
+    primitive.draw();
+    this.frames += 1;
   }
 
   dispose(): void {
-    if (this.#disposed) {
-      return;
-    }
-    for (const buffer of this.#resources.buffers.splice(0)) {
-      this.gl.deleteBuffer(buffer);
-    }
-    for (const program of this.#resources.programs.splice(0)) {
-      this.gl.deleteProgram(program);
-    }
-    this.#triangle = null;
-    this.#disposed = true;
+    this.disposed = true;
   }
 
-  #assertActive(): void {
-    if (this.#disposed) {
-      throw new Error("WebGL renderer has been disposed.");
+  private assertActive(): void {
+    if (this.disposed) {
+      throw new WebGLEngineError('WebGL renderer has already been disposed.');
     }
   }
 }
 
-export function detectWebGLSupport(canvas: HTMLCanvasElement, preferWebGL2 = true): WebGLSupportResult {
-  const { gl, version, error } = getWebGLContext(canvas, preferWebGL2);
+export function detectWebGLSupport(canvas: HTMLCanvasElement, preferWebGL2 = true): WebGLSupportStatus {
+  try {
+    const context = getWebGLContext(canvas, preferWebGL2);
+    if (!context) {
+      return { supported: false, error: 'WebGL context creation returned null.' };
+    }
+
+    return { supported: true, contextType: context.type };
+  } catch (error) {
+    return { supported: false, error: toError(error).message };
+  }
+}
+
+export function createRenderer(options: RendererOptions): WebGLRenderer {
+  return new WebGLRenderer(options);
+}
+
+export function createShaderProgram(gl: WebGLContext, source: ShaderProgramSource): WebGLProgram {
+  const vertexShader = compileShader(gl, gl.VERTEX_SHADER, source.vertexSource, source.label ?? 'program');
+  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, source.fragmentSource, source.label ?? 'program');
+  const program = gl.createProgram();
+
+  if (!program) {
+    throw new WebGLEngineError(`Unable to allocate WebGL program for ${source.label ?? 'program'}.`);
+  }
+
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const info = gl.getProgramInfoLog(program) || 'Unknown program link error.';
+    gl.deleteProgram(program);
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    throw new WebGLEngineError(`Failed to link shader program ${source.label ?? 'program'}: ${info}`);
+  }
+
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
+  return program;
+}
+
+export function createArrayBuffer(
+  gl: WebGLContext,
+  data: Float32Array,
+  usage = gl.STATIC_DRAW
+): BufferHandle {
+  const buffer = gl.createBuffer();
+
+  if (!buffer) {
+    throw new WebGLEngineError('Unable to allocate WebGL buffer.');
+  }
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
+  let disposed = false;
   return {
-    supported: gl !== null,
-    version,
-    error
+    buffer,
+    target: gl.ARRAY_BUFFER,
+    usage,
+    length: data.length,
+    dispose() {
+      if (!disposed) {
+        disposed = true;
+        gl.deleteBuffer(buffer);
+      }
+    }
   };
 }
 
-export function createWebGLRenderer(options: RendererOptions): WebGLRenderer {
-  const { gl, version, error } = getWebGLContext(options.canvas, options.preferWebGL2 ?? true, options.attributes);
-  if (!gl || !version) {
-    throw new Error(error ?? "This browser does not expose a WebGL context.");
+export function createColoredTrianglePrimitive(
+  renderer: WebGLRenderer,
+  vertices = DEFAULT_TRIANGLE_VERTICES
+): DrawPrimitive {
+  const { gl } = renderer;
+  const program = createShaderProgram(gl, {
+    vertexSource: DEFAULT_VERTEX_SHADER,
+    fragmentSource: DEFAULT_FRAGMENT_SHADER,
+    label: 'colored triangle'
+  });
+  const vertexBuffer = createArrayBuffer(gl, vertices);
+  const positionLocation = gl.getAttribLocation(program, 'a_position');
+  const colorLocation = gl.getAttribLocation(program, 'a_color');
+
+  if (positionLocation < 0 || colorLocation < 0) {
+    vertexBuffer.dispose();
+    gl.deleteProgram(program);
+    throw new WebGLEngineError('Colored triangle shader attributes are unavailable.');
   }
-  gl.enable(gl.DEPTH_TEST);
-  return new WebGLRendererImpl(options.canvas, gl, version);
+
+  let disposed = false;
+  return {
+    draw() {
+      if (disposed) {
+        throw new WebGLEngineError('Cannot draw a disposed primitive.');
+      }
+
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer.buffer);
+      gl.enableVertexAttribArray(positionLocation);
+      gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 5 * Float32Array.BYTES_PER_ELEMENT, 0);
+      gl.enableVertexAttribArray(colorLocation);
+      gl.vertexAttribPointer(
+        colorLocation,
+        3,
+        gl.FLOAT,
+        false,
+        5 * Float32Array.BYTES_PER_ELEMENT,
+        2 * Float32Array.BYTES_PER_ELEMENT
+      );
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    },
+    dispose() {
+      if (!disposed) {
+        disposed = true;
+        vertexBuffer.dispose();
+        gl.deleteProgram(program);
+      }
+    }
+  };
 }
 
-export function startTriangleRenderLoop(canvas: HTMLCanvasElement, callbacks: TriangleLoopCallbacks = {}): TriangleLoopHandle {
-  const renderer = createWebGLRenderer({ canvas });
-  let animationFrame = 0;
+export function createRenderBootstrap(options: RenderBootstrapOptions): RenderBootstrapController {
+  const renderer = createRenderer(options);
+  const primitive = createColoredTrianglePrimitive(renderer);
   let disposed = false;
+  let frameHandle: number | undefined;
 
-  const render = () => {
+  const scheduleFrame = (callback: FrameRequestCallback): number => {
+    if (typeof globalThis.requestAnimationFrame === 'function') {
+      return globalThis.requestAnimationFrame(callback);
+    }
+
+    return globalThis.setTimeout(() => callback(Date.now()), 16) as unknown as number;
+  };
+
+  const cancelFrame = (handle: number): void => {
+    if (typeof globalThis.cancelAnimationFrame === 'function') {
+      globalThis.cancelAnimationFrame(handle);
+      return;
+    }
+
+    globalThis.clearTimeout(handle);
+  };
+
+  const dispose = (): void => {
     if (disposed) {
       return;
     }
+
+    disposed = true;
+    if (frameHandle !== undefined) {
+      cancelFrame(frameHandle);
+      frameHandle = undefined;
+    }
+    primitive.dispose();
+    renderer.dispose();
+  };
+
+  const frame: FrameRequestCallback = (time) => {
+    if (disposed) {
+      return;
+    }
+
     try {
-      renderer.drawTriangle();
-      callbacks.onFrame?.(renderer.stats);
-      animationFrame = requestAnimationFrame(render);
+      renderer.resizeToDisplaySize();
+      renderer.clear();
+      renderer.draw(primitive);
+      options.onFrame?.({ frameCount: renderer.frameCount, contextType: renderer.contextType, time });
+      frameHandle = scheduleFrame(frame);
     } catch (error) {
-      callbacks.onError?.(toError(error));
+      const normalized = toError(error);
+      options.onError?.(normalized);
+      dispose();
     }
   };
 
-  animationFrame = requestAnimationFrame(render);
+  frameHandle = scheduleFrame(frame);
 
   return {
     renderer,
-    dispose() {
-      if (disposed) {
-        return;
-      }
-      disposed = true;
-      cancelAnimationFrame(animationFrame);
-      renderer.dispose();
-    }
+    contextType: renderer.contextType,
+    get status() {
+      return disposed ? 'disposed' : 'running';
+    },
+    get frameCount() {
+      return renderer.frameCount;
+    },
+    dispose
   };
 }
 
-function getWebGLContext(
-  canvas: HTMLCanvasElement,
-  preferWebGL2 = true,
-  attributes?: WebGLContextAttributes
-): { gl: WebGLRenderingContext | WebGL2RenderingContext | null; version: "webgl2" | "webgl1" | null; error: string | null } {
-  try {
-    if (preferWebGL2) {
-      const webgl2 = canvas.getContext("webgl2", attributes) as WebGL2RenderingContext | null;
-      if (webgl2) {
-        return { gl: webgl2, version: "webgl2", error: null };
-      }
-    }
-
-    const webgl1 = canvas.getContext("webgl", attributes) as WebGLRenderingContext | null;
-    if (webgl1) {
-      return { gl: webgl1, version: "webgl1", error: null };
-    }
-
-    const experimental = canvas.getContext("experimental-webgl", attributes) as WebGLRenderingContext | null;
-    if (experimental) {
-      return { gl: experimental, version: "webgl1", error: null };
-    }
-  } catch (error) {
-    return { gl: null, version: null, error: `WebGL context creation failed: ${toError(error).message}` };
-  }
-
-  return { gl: null, version: null, error: "WebGL is not supported by this browser or GPU." };
-}
-
-function readCapabilities(gl: WebGLRenderingContext | WebGL2RenderingContext, version: "webgl2" | "webgl1"): WebGLCapabilities {
-  return {
-    version,
-    maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) as number,
-    maxVertexAttribs: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) as number,
-    renderer: gl.getParameter(gl.RENDERER) as string | null,
-    vendor: gl.getParameter(gl.VENDOR) as string | null
-  };
-}
-
-function compileShader(
-  gl: WebGLRenderingContext | WebGL2RenderingContext,
-  type: number,
-  source: string,
-  label: "vertex" | "fragment"
-): WebGLShader {
+function compileShader(gl: WebGLContext, type: number, source: string, label: string): WebGLShader {
   const shader = gl.createShader(type);
+
   if (!shader) {
-    throw new Error(`Unable to allocate ${label} shader.`);
+    throw new WebGLEngineError(`Unable to allocate ${shaderTypeName(gl, type)} shader for ${label}.`);
   }
 
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
 
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(shader) || "No compiler log was provided.";
+    const info = gl.getShaderInfoLog(shader) || 'Unknown shader compile error.';
     gl.deleteShader(shader);
-    throw new Error(`WebGL ${label} shader compile failed: ${log}`);
+    throw new WebGLEngineError(`Failed to compile ${shaderTypeName(gl, type)} shader for ${label}: ${info}`);
   }
 
   return shader;
 }
 
+function shaderTypeName(gl: WebGLContext, type: number): 'vertex' | 'fragment' | 'unknown' {
+  if (type === gl.VERTEX_SHADER) {
+    return 'vertex';
+  }
+  if (type === gl.FRAGMENT_SHADER) {
+    return 'fragment';
+  }
+  return 'unknown';
+}
+
+function getWebGLContext(
+  canvas: HTMLCanvasElement,
+  preferWebGL2: boolean
+): { gl: WebGLContext; type: WebGLContextType } | undefined {
+  const candidates: readonly WebGLContextType[] = preferWebGL2
+    ? ['webgl2', 'webgl', 'experimental-webgl']
+    : ['webgl', 'webgl2', 'experimental-webgl'];
+
+  for (const type of candidates) {
+    const context = canvas.getContext(type, { antialias: true, alpha: false });
+    if (context) {
+      return { gl: context as WebGLContext, type };
+    }
+  }
+
+  return undefined;
+}
+
 function toError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
+  if (error instanceof Error) {
+    return error;
+  }
+
+  return new Error(String(error));
 }

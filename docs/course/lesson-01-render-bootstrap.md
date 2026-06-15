@@ -1,65 +1,63 @@
-# Lesson 01 — WebGL render bootstrap
+# Lesson 01 — Canvas、WebGL context、shader、buffer、第一帧
 
 ## 学习目标
 
-- 在 canvas 上创建 WebGL2-first、WebGL1 fallback 的 rendering context。
-- 编译 shader、链接 program，并将错误日志转成可读异常。
-- 上传 vertex buffer 并绘制第一帧彩色三角形。
-- 在 Next.js demo 中展示 WebGL 支持状态、frame count 和 fallback error。
+- 在浏览器 canvas 上创建 WebGL2-first context，并提供 WebGL1 fallback。
+- 编译 shader、链接 program、上传 vertex buffer。
+- 绘制第一个彩色三角形，并在 React demo unmount 时释放循环和 GPU 句柄。
 
 ## 本课交付
 
 - Engine module: `packages/render-webgl`。
 - Demo: `apps/demo-01-render-bootstrap`。
-- Validation: renderer 单元测试、package Rollup build、demo build/typecheck。
+- Validation: package unit tests、demo boundary test、Next build、全仓库 typecheck/lint。
 
 ## 核心概念
 
-- `createWebGLContext` 负责 capability/bootstrap，不依赖 React 或 Next.js。
-- `createProgram` 封装 shader compile/link，并保留浏览器返回的错误日志。
-- `WebGLRenderer` 管理 clear、resize、buffer、draw 和 dispose。
-- Demo 使用 `@webgl-engine/render-webgl` package root，禁止 deep import `src/*`。
+`@webgl-engine/render-webgl` 只负责 WebGL 后端：context、shader、buffer、draw primitive、render loop cleanup。Next.js 只托管 canvas 和状态 UI，通过包根入口导入 public API，不 deep import internal。
 
 ## 实现步骤
 
-1. 在 `packages/render-webgl/src/index.ts` 暴露 public API。
-2. 使用 TypeScript 输出临时 ESM 和 `.d.ts`，再用 Rollup 产出 `dist/index.js` 与 `dist/index.d.ts`。
-3. 为 context fallback、shader/program error、buffer upload 增加 Vitest 单元测试。
-4. 创建 Next.js client component，在 mount 时创建 renderer 并启动 RAF。
-5. 在 unmount 时取消 RAF 并调用 `renderer.dispose()`。
-6. 页面展示 support、frame count、draw calls 和错误 fallback。
+1. `createRenderer` 从 canvas 获取 WebGL2/WebGL context，记录 context type 和 frame count。
+2. `createShaderProgram` 分别编译 vertex/fragment shader，失败时抛出可读错误。
+3. `createArrayBuffer` 上传顶点数据并返回可 dispose 的 buffer handle。
+4. `createColoredTrianglePrimitive` 绑定 position/color attributes 并执行 `drawArrays`。
+5. `createRenderBootstrap` 包装 RAF loop，逐帧 resize、clear、draw，并在 `dispose` 中取消 RAF。
+6. Demo 页面显示 canvas、WebGL support、frame count 和 unsupported fallback。
 
 ## Demo 验收
 
-打开 `apps/demo-01-render-bootstrap` 后应看到：
+运行：
 
-- 响应式 canvas 中绘制彩色三角形。
-- “WebGL support” 显示 `webgl2` 或 `webgl`。
-- “Frame count” 持续增长。
-- WebGL 不可用时页面显示 fallback，不崩溃。
+```bash
+pnpm --filter demo-01-render-bootstrap dev
+```
+
+浏览器应看到深色背景上的彩色三角形，状态区显示 WebGL support 与持续增长的 frame count。不支持 WebGL 时页面显示 fallback，不应崩溃。
 
 ## 自动验证
 
 ```bash
 pnpm --filter @webgl-engine/render-webgl test
-pnpm --filter @webgl-engine/render-webgl typecheck
-pnpm --filter @webgl-engine/render-webgl build
-pnpm --filter demo-01-render-bootstrap typecheck
+pnpm --filter demo-01-render-bootstrap test
 pnpm --filter demo-01-render-bootstrap build
+pnpm build
+pnpm typecheck
+pnpm test
+pnpm lint
 ```
 
 ## 常见错误
 
-- 在 server component 中直接访问 `document` 或 canvas。
-- shader/link 失败只抛出泛化错误，丢失浏览器日志。
-- `render-webgl` 引入 React/Next.js，污染 package 边界。
-- unmount 时忘记取消 RAF，导致 demo route remount 后重复渲染。
+- 在 demo 中导入 `@webgl-engine/render-webgl/src/...`，这会绕开 public API。
+- 在 SSR 阶段访问 `window` 或 `canvas.getContext`，导致 Next build 失败。
+- shader 编译失败只抛通用错误，无法定位 vertex/fragment 阶段。
+- React unmount 时没有取消 RAF，route remount 后出现多条循环。
 
 ## 延伸练习
 
-- 增加 context lost/restored 事件 smoke test。
-- 增加 Playwright browser smoke，断言无 console error 且 frame count 增长。
+把 triangle 顶点数据改成四边形的两个三角形，并保持 package API 不泄漏内部实现文件。
 
 ## 本课提交
 
-建议提交：`feat(render-webgl): draw first primitive`
+`feat(render-webgl): draw first primitive`

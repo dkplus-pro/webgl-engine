@@ -1,35 +1,31 @@
-# Lesson 00 — Monorepo Baseline
+# Lesson 00 — Monorepo 与工程基线
 
 ## 学习目标
 
-- 理解本课程为什么使用 pnpm workspace + Turborepo 管理 packages 和 demos。
-- 建立可发布 package、可运行 demo、自动验证命令和课程文档的统一节奏。
-- 学会新增后续 package、demo 和 lesson 时必须遵守的边界。
+- 理解为什么引擎课程使用 pnpm workspace + Turborepo。
+- 认识 `apps/*` 与 `packages/*` 的依赖方向。
+- 学会运行全仓库 build、typecheck、test、lint。
 
 ## 本课交付
 
-- Engine module: 无引擎功能；建立根目录工程基线。
-- Demo: 无功能 demo；后续 demo 放在 `apps/*`。
-- Validation: `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm lint`、`pnpm format`。
+- Engine module: 无引擎功能，只建立工程边界。
+- Demo: `apps/demo-01-render-bootstrap` 作为后续 demo host 的第一个实例。
+- Validation: `pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm lint`。
 
 ## 核心概念
 
-- `packages/*` 是可发布 npm 包，使用 `@webgl-engine/*` 命名。
-- `apps/*` 是 Next.js/React demo 或游戏成品，只消费 package public API。
-- Turborepo 负责任务编排；pnpm workspace 负责依赖链接。
-- package 统一输出 ESM、sourcemap 和 `.d.ts`。
+`packages/*` 是可发布 npm 包，`apps/*` 是消费 public API 的应用。package 可以被 app 依赖，但 package 不能依赖 app。根目录脚本只调度工作区任务，不承载业务代码。
 
 ## 实现步骤
 
-1. 创建 `pnpm-workspace.yaml`，纳入 `apps/*` 与 `packages/*`。
-2. 创建根 `package.json`，定义 `build`、`dev`、`test`、`typecheck`、`lint`、`format`。
-3. 创建 `turbo.json`，让 app 构建依赖 package 构建。
-4. 创建共享 `tsconfig.base.json` 与 `eslint.config.mjs`。
-5. 后续每个 package 都应有 root `src/index.ts`、`exports` 和 Rollup build。
+1. 创建 `pnpm-workspace.yaml`，声明 `apps/*` 与 `packages/*`。
+2. 创建 `turbo.json`，定义 `build`、`dev`、`test`、`typecheck`、`lint` 任务。
+3. 创建根 `package.json` 与 `tsconfig.base.json`，统一 TypeScript、ESLint、Prettier、Rollup、Vitest 工具链。
+4. 让每个 package/app 自己声明脚本，根命令通过 Turbo 执行。
 
 ## Demo 验收
 
-本课没有视觉 demo。验收重点是 workspace 命令能运行，且后续 demo/package 有清晰放置位置。
+本课本身没有独立画面；验收方式是确认工作区命令能发现并运行后续 demo 与 package。
 
 ## 自动验证
 
@@ -39,20 +35,18 @@ pnpm build
 pnpm typecheck
 pnpm test
 pnpm lint
-pnpm format
 ```
 
 ## 常见错误
 
-- 混用 npm/yarn/pnpm 导致 lockfile 和 workspace 链接不一致。
-- demo deep import `packages/*/src`，破坏发布包边界。
-- package 引入 React/Next 或 `apps/*`，导致引擎层被应用框架污染。
+- 忘记把 app 或 package 加入 `pnpm-workspace.yaml`，导致 workspace dependency 无法解析。
+- 根脚本直接写死某个包命令，后续扩展时不可维护。
+- package 反向依赖 app，破坏发布边界。
 
 ## 延伸练习
 
-- 新增一个空 package，确认它能被 Turborepo 构建。
-- 阅读 `docs/architecture/engine-architecture.md` 的依赖方向图。
+新增一个空 package，并让 `pnpm -r typecheck` 能发现它。
 
 ## 本课提交
 
-建议提交：`chore(repo): setup monorepo baseline`
+`chore(repo): setup monorepo baseline`
