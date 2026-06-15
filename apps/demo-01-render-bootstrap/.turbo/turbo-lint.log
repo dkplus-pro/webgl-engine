@@ -1,1 +1,0 @@
-$ eslint app test --ext .ts,.tsx

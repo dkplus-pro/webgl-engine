@@ -11,7 +11,7 @@ const demoSource = readFileSync(
 describe("demo-01-render-bootstrap public boundaries", () => {
   it("uses the render-webgl package root export and no deep imports", () => {
     expect(typeof createRenderBootstrap).toBe("function");
-    expect(demoSource).toContain("from '@webgl-engine/render-webgl'");
+    expect(demoSource).toMatch(/from ["']@webgl-engine\/render-webgl["']/);
     expect(demoSource).not.toMatch(
       /@webgl-engine\/render-webgl\/(src|dist|internal)/,
     );
