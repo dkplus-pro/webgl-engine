@@ -2,7 +2,7 @@
 
 本仓库计划从零实现一个 JavaScript/TypeScript 3D 游戏引擎：底层使用 WebGL，架构采用 ECS（Entity Component System），工程采用 Turborepo monorepo。
 
-> 当前阶段只输出方案，不写实现代码、不创建应用脚手架、不安装依赖。
+> Phase 0 + Phase 1 已开始实现：仓库包含 monorepo 基线、`@webgl-engine/render-webgl` 与第一个 Next.js demo。
 
 ## 目标
 
@@ -18,9 +18,12 @@
 - [项目总方案](./project-plan.md)
 - [架构与 package 边界](./architecture/engine-architecture.md)
 - [课程课时路线图](./course/lesson-roadmap.md)
+- [Lesson 00 — Monorepo baseline](./course/lesson-00-repo-baseline.md)
+- [Lesson 01 — WebGL render bootstrap](./course/lesson-01-render-bootstrap.md)
 
 ## 推荐阅读顺序
 
 1. 先看 `project-plan.md` 了解阶段、demo 和验收规则。
 2. 再看 `architecture/engine-architecture.md` 了解 monorepo、包职责和 API 边界。
-3. 最后看 `course/lesson-roadmap.md`，把每个实现模块映射到课程课时与提交节奏。
+3. 再看 `course/lesson-roadmap.md`，把每个实现模块映射到课程课时与提交节奏。
+4. 最后按 `lesson-00-repo-baseline.md` 与 `lesson-01-render-bootstrap.md` 复现 Phase 0/1。

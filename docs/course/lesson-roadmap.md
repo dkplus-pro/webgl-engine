@@ -30,19 +30,12 @@
 | Lesson 08 | Mini Game | `08-mini-game` | game state、rules、public API integration | `feat(app): build mini game vertical slice` |
 | Lesson 09 | Hardening/Release | `09-stress-and-regression` | performance、browser smoke、npm release | `chore(release): prepare engine packages` |
 
-## 3. Phase 0 + Phase 1 执行验收补充
+## 2.1 已实现课时
 
-Phase 0 + Phase 1 的课程交付必须与实现分支保持同一完成标准：
+- [Lesson 00 — Monorepo baseline](./lesson-00-repo-baseline.md)
+- [Lesson 01 — WebGL render bootstrap](./lesson-01-render-bootstrap.md)
 
-- [Phase 0 + Phase 1 Review Notes](./phase-0-1-review-notes.md) records the implementation review checklist, unavailable checks, and post-merge verification commands.
-- Lesson 00 对齐根目录 workspace、Turborepo、package 发布形态和统一验证命令。
-- Lesson 01 对齐 `packages/render-webgl` 的 public API、`apps/demo-01-render-bootstrap` 的浏览器状态展示和 WebGL fallback。
-- demo 只能通过 public workspace dependency 使用 `@webgl-engine/render-webgl`，禁止 deep import internal。
-- 阶段验收记录必须包含 install/build/typecheck/test/lint/browser smoke 的 PASS/FAIL 或不可用原因。
-- Phase 1 不引入 ECS、Transform、Camera、Asset、Input 或 Engine façade；这些能力从 Lesson 02 以后再展开。
-
-
-## 4. Lesson 模板
+## 3. Lesson 模板
 
 后续每个课时建议使用以下结构：
 
