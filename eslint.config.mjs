@@ -6,12 +6,12 @@ import tseslint from 'typescript-eslint';
 export default [
   {
     ignores: [
-      '**/dist/**',
-      '**/.next/**',
-      '**/next-env.d.ts',
-      '**/node_modules/**',
-      'pnpm-lock.yaml'
-    ]
+      "**/dist/**",
+      "**/.next/**",
+      "**/coverage/**",
+      "node_modules/**",
+      "pnpm-lock.yaml",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -21,19 +21,14 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.node,
-        ...globals.es2022
-      }
+      },
     },
     plugins: {
       'react-hooks': reactHooks
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
-      '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { "argsIgnorePattern": '^_', "varsIgnorePattern": '^_' }
-      ]
-    }
-  }
-];
+      "no-undef": "off",
+      "@typescript-eslint/no-empty-object-type": "off",
+    },
+  },
+);

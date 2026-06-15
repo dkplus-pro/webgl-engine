@@ -17,18 +17,18 @@
 
 ## 2. 课时总览
 
-| 课时 | 模块/阶段 | Demo | 学习重点 | 提交建议 |
-| --- | --- | --- | --- | --- |
-| [Lesson 00](./lesson-00-monorepo-baseline.md) | 工程基线 | 无功能 demo | Turborepo、workspace、Rollup、课程结构 | `chore(repo): setup monorepo baseline` |
-| [Lesson 01](./lesson-01-render-bootstrap.md) | WebGL 启动 | `01-render-bootstrap` | canvas、context、shader、buffer、draw | `feat(render-webgl): draw first primitive` |
-| Lesson 02 | Math/Transform/Camera | `02-transform-camera` | Vec/Mat/Quat、MVP matrix、camera | `feat(math): add transform and camera math` |
-| Lesson 03 | ECS Core | `03-ecs-moving-entities` | entity、component、query、system、schedule | `feat(core): implement ecs core` |
-| Lesson 04 | ECS 渲染桥 | `04-ecs-render-bridge` | render extraction、draw command、scene components | `feat(scene): render ecs entities` |
-| Lesson 05 | Assets/Materials | `05-materials-assets` | texture、material、asset states、dispose | `feat(assets): load textures and materials` |
-| Lesson 06 | Loop/Input | `06-interactive-controller` | timestep、input diff、interactive system | `feat(input): add interactive controls` |
-| Lesson 07 | Devtools/Debug | `07-debug-scene` | stats、overlay、inspector hooks | `feat(devtools): add debug overlay` |
-| Lesson 08 | Mini Game | `08-mini-game` | game state、rules、public API integration | `feat(app): build mini game vertical slice` |
-| Lesson 09 | Hardening/Release | `09-stress-and-regression` | performance、browser smoke、npm release | `chore(release): prepare engine packages` |
+| 课时      | 模块/阶段             | Demo                        | 学习重点                                          | 提交建议                                    |
+| --------- | --------------------- | --------------------------- | ------------------------------------------------- | ------------------------------------------- |
+| Lesson 00 | 工程基线              | 无功能 demo                 | Turborepo、workspace、Rollup、课程结构            | `chore(repo): setup monorepo baseline`      |
+| Lesson 01 | WebGL 启动            | `01-render-bootstrap`       | canvas、context、shader、buffer、draw             | `feat(render-webgl): draw first primitive`  |
+| Lesson 02 | Math/Transform/Camera | `02-transform-camera`       | Vec/Mat/Quat、MVP matrix、camera                  | `feat(math): add transform and camera math` |
+| Lesson 03 | ECS Core              | `03-ecs-moving-entities`    | entity、component、query、system、schedule        | `feat(core): implement ecs core`            |
+| Lesson 04 | ECS 渲染桥            | `04-ecs-render-bridge`      | render extraction、draw command、scene components | `feat(scene): render ecs entities`          |
+| Lesson 05 | Assets/Materials      | `05-materials-assets`       | texture、material、asset states、dispose          | `feat(assets): load textures and materials` |
+| Lesson 06 | Loop/Input            | `06-interactive-controller` | timestep、input diff、interactive system          | `feat(input): add interactive controls`     |
+| Lesson 07 | Devtools/Debug        | `07-debug-scene`            | stats、overlay、inspector hooks                   | `feat(devtools): add debug overlay`         |
+| Lesson 08 | Mini Game             | `08-mini-game`              | game state、rules、public API integration         | `feat(app): build mini game vertical slice` |
+| Lesson 09 | Hardening/Release     | `09-stress-and-regression`  | performance、browser smoke、npm release           | `chore(release): prepare engine packages`   |
 
 ## 2.1 已实现课时
 
@@ -109,17 +109,16 @@ lesson-09-release-hardening
 
 ## 7. 风险与防偏
 
-| 风险 | 表现 | 处理方式 |
-| --- | --- | --- |
-| 文档滞后 | demo 能跑但课时缺失 | docs 是 done 的一部分，不能后补 |
-| 过早抽象 | 初学者看不到 WebGL/ECS 原理 | 先讲 raw WebGL 和 simple ECS，再加 façade |
-| API 不稳定却写入 reference | 后续破坏学习信任 | unstable 内容只写 course notes，不进 reference |
-| demo 只靠肉眼 | 回归不可控 | 每个 demo 至少有 browser smoke 和验收清单 |
-| Next.js 污染引擎 | package 引入 React/Next | demo 只托管 canvas；engine framework-neutral |
-| 性能优化过早 | MVP 被架构拖慢 | 记录 baseline，优化放到 hardening 阶段 |
+| 风险                       | 表现                        | 处理方式                                       |
+| -------------------------- | --------------------------- | ---------------------------------------------- |
+| 文档滞后                   | demo 能跑但课时缺失         | docs 是 done 的一部分，不能后补                |
+| 过早抽象                   | 初学者看不到 WebGL/ECS 原理 | 先讲 raw WebGL 和 simple ECS，再加 façade      |
+| API 不稳定却写入 reference | 后续破坏学习信任            | unstable 内容只写 course notes，不进 reference |
+| demo 只靠肉眼              | 回归不可控                  | 每个 demo 至少有 browser smoke 和验收清单      |
+| Next.js 污染引擎           | package 引入 React/Next     | demo 只托管 canvas；engine framework-neutral   |
+| 性能优化过早               | MVP 被架构拖慢              | 记录 baseline，优化放到 hardening 阶段         |
 
 ## 7. 已实现课时
 
 - [Lesson 00 — Monorepo Baseline](./lesson-00-monorepo-baseline.md)：对应 Phase 0，建立 pnpm workspace、Turborepo、TypeScript、ESLint、Rollup package 约定。
 - [Lesson 01 — WebGL Render Bootstrap](./lesson-01-render-bootstrap.md)：对应 Phase 1，建立 `@webgl-engine/render-webgl` 和 `apps/demo-01-render-bootstrap`，完成 canvas/WebGL/shader/buffer/first primitive。
-
