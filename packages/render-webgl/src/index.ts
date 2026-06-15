@@ -262,6 +262,10 @@ export function createArrayBuffer(
   data: Float32Array,
   usage = gl.STATIC_DRAW,
 ): BufferHandle {
+  if (data.length === 0) {
+    throw new WebGLEngineError("WebGL array buffer data must not be empty.");
+  }
+
   const buffer = gl.createBuffer();
 
   if (!buffer) {
