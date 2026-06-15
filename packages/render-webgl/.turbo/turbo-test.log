@@ -1,0 +1,11 @@
+$ vitest run
+
+ RUN  v4.1.9 /home/waijx/learning/webgl-engine/.omx/team/js-3d-webgl-ecs-phase-01fe4c54/worktrees/worker-2/packages/render-webgl
+
+ ✓ test/render-webgl.test.ts (5 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:20:00
+   Duration  219ms (transform 65ms, setup 0ms, import 82ms, tests 9ms, environment 0ms)
+

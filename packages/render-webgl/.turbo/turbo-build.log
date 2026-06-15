@@ -1,0 +1,7 @@
+$ rollup -c
+
+src/index.ts → dist/index.js...
+created dist/index.js in 647ms
+
+src/index.ts → dist/index.d.ts...
+created dist/index.d.ts in 290ms

@@ -1,0 +1,11 @@
+$ vitest run
+
+ RUN  v4.1.9 /home/waijx/learning/webgl-engine/.omx/team/js-3d-webgl-ecs-phase-01fe4c54/worktrees/worker-2/apps/demo-01-render-bootstrap
+
+ ✓ test/public-import.test.ts (1 test) 3ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:20:02
+   Duration  154ms (transform 35ms, setup 0ms, import 46ms, tests 3ms, environment 0ms)
+

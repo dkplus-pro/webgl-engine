@@ -1,0 +1,3 @@
+module.exports=[36814,a=>{"use strict";var b=a.i(85406);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"zh-CN",children:(0,b.jsx)("body",{children:a})})},"metadata",0,{title:"Lesson 01 — WebGL Render Bootstrap",description:"Phase 1 canvas/WebGL bootstrap demo for the JS 3D WebGL ECS engine course."}])},48684,a=>{a.n(a.i(36814))}];
+
+//# sourceMappingURL=apps_demo-01-render-bootstrap_app_layout_tsx_1y7q-ot._.js.map

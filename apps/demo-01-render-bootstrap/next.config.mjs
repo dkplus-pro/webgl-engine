@@ -1,9 +1,14 @@
-import { fileURLToPath } from "node:url";
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const appDir = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
-  transpilePackages: ["@webgl-engine/render-webgl"],
+  transpilePackages: ['@webgl-engine/render-webgl'],
+  turbopack: {
+    root: resolve(appDir, '../..')
+  }
 };
 
 export default nextConfig;
