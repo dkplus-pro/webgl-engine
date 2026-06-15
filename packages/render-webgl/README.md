@@ -1,13 +1,9 @@
 # @webgl-engine/render-webgl
 
-Phase 1 WebGL rendering backend for the JS 3D WebGL ECS engine course.
-
-## Public API
-
-Import from the package root only:
+Phase 1 WebGL renderer package for the learning engine. It exposes only the package root and keeps React, Next.js, ECS, and app code outside the renderer boundary.
 
 ```ts
-import { createRenderer, isWebGLSupported } from '@webgl-engine/render-webgl';
+import { createWebGLRenderer, startTriangleRenderLoop } from "@webgl-engine/render-webgl";
 ```
 
-The package is framework-neutral and has no dependency on apps, React, Next.js, or ECS packages.
+Build output is ESM plus TypeScript declarations in `dist/`.

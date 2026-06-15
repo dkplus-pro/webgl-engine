@@ -1,109 +1,170 @@
-import { describe, expect, it } from 'vitest';
-import { compileShader, createProgram, createVertexBuffer, createWebGLContext } from '../src/index';
+import { describe, expect, it, vi } from "vitest";
+import { createWebGLRenderer, detectWebGLSupport } from "../src/index";
 
-function makeShaderGl(overrides: Partial<WebGLRenderingContext> = {}): WebGLRenderingContext {
-  const shader = {} as WebGLShader;
-  const program = {} as WebGLProgram;
-  return {
-    VERTEX_SHADER: 35633,
-    FRAGMENT_SHADER: 35632,
-    COMPILE_STATUS: 35713,
-    LINK_STATUS: 35714,
-    createShader: () => shader,
-    shaderSource: () => undefined,
-    compileShader: () => undefined,
-    getShaderParameter: () => true,
-    getShaderInfoLog: () => null,
-    deleteShader: () => undefined,
-    createProgram: () => program,
-    attachShader: () => undefined,
-    linkProgram: () => undefined,
-    getProgramParameter: () => true,
-    getProgramInfoLog: () => null,
-    deleteProgram: () => undefined,
-    ...overrides
-  } as unknown as WebGLRenderingContext;
+class FakeCanvas {
+  width = 1;
+  height = 1;
+  clientWidth = 320;
+  clientHeight = 200;
+
+  constructor(private readonly context: FakeGL | null, private readonly throwOnGetContext = false) {}
+
+  getContext(name: string): FakeGL | null {
+    if (this.throwOnGetContext) {
+      throw new Error("blocked by browser policy");
+    }
+    return name === "webgl2" || name === "webgl" || name === "experimental-webgl" ? this.context : null;
+  }
 }
 
-describe('createWebGLContext', () => {
-  it('prefers WebGL2 and falls back to WebGL when unavailable', () => {
-    const calls: string[] = [];
-    const webgl = {} as WebGLRenderingContext;
-    const canvas = {
-      getContext(name: string) {
-        calls.push(name);
-        return name === 'webgl' ? webgl : null;
-      }
-    } as unknown as HTMLCanvasElement;
+type Shader = { type: number; source: string; compiled: boolean };
+type Program = { linked: boolean };
+type BufferObject = { id: number };
 
-    const result = createWebGLContext(canvas);
+class FakeGL {
+  readonly VERTEX_SHADER = 0x8b31;
+  readonly FRAGMENT_SHADER = 0x8b30;
+  readonly COMPILE_STATUS = 0x8b81;
+  readonly LINK_STATUS = 0x8b82;
+  readonly ARRAY_BUFFER = 0x8892;
+  readonly STATIC_DRAW = 0x88e4;
+  readonly COLOR_BUFFER_BIT = 0x4000;
+  readonly DEPTH_BUFFER_BIT = 0x0100;
+  readonly DEPTH_TEST = 0x0b71;
+  readonly MAX_TEXTURE_SIZE = 0x0d33;
+  readonly MAX_VERTEX_ATTRIBS = 0x8869;
+  readonly RENDERER = 0x1f01;
+  readonly VENDOR = 0x1f00;
+  readonly FLOAT = 0x1406;
+  readonly TRIANGLES = 0x0004;
 
-    expect(result.gl).toBe(webgl);
-    expect(result.contextKind).toBe('webgl');
-    expect(calls).toEqual(['webgl2', 'webgl']);
+  readonly clearColor = vi.fn();
+  readonly clear = vi.fn();
+  readonly viewport = vi.fn();
+  readonly enable = vi.fn();
+  readonly attachShader = vi.fn();
+  readonly deleteShader = vi.fn();
+  readonly shaderSource = vi.fn((shader: Shader, source: string) => {
+    shader.source = source;
+  });
+  readonly compileShader = vi.fn((shader: Shader) => {
+    shader.compiled = !this.failCompile;
+  });
+  readonly linkProgram = vi.fn((program: Program) => {
+    program.linked = !this.failLink;
+  });
+  readonly bindBuffer = vi.fn();
+  readonly bufferData = vi.fn();
+  readonly useProgram = vi.fn();
+  readonly enableVertexAttribArray = vi.fn();
+  readonly vertexAttribPointer = vi.fn();
+  readonly drawArrays = vi.fn();
+  readonly deleteBuffer = vi.fn();
+  readonly deleteProgram = vi.fn();
+
+  failCompile = false;
+  failLink = false;
+
+  createShader(type: number): Shader {
+    return { type, source: "", compiled: false };
+  }
+
+  createProgram(): Program {
+    return { linked: false };
+  }
+
+  createBuffer(): BufferObject {
+    return { id: 1 };
+  }
+
+  getShaderParameter(shader: Shader, parameter: number): boolean {
+    return parameter === this.COMPILE_STATUS && shader.compiled;
+  }
+
+  getShaderInfoLog(): string {
+    return "mock shader log";
+  }
+
+  getProgramParameter(program: Program, parameter: number): boolean {
+    return parameter === this.LINK_STATUS && program.linked;
+  }
+
+  getProgramInfoLog(): string {
+    return "mock linker log";
+  }
+
+  getAttribLocation(_program: Program, name: string): number {
+    return name === "missing" ? -1 : name.length;
+  }
+
+  getParameter(parameter: number): number | string {
+    if (parameter === this.MAX_TEXTURE_SIZE) return 4096;
+    if (parameter === this.MAX_VERTEX_ATTRIBS) return 16;
+    if (parameter === this.RENDERER) return "FakeGL";
+    if (parameter === this.VENDOR) return "TestVendor";
+    return 0;
+  }
+}
+
+describe("render-webgl public API", () => {
+  it("detects unsupported WebGL without throwing", () => {
+    const result = detectWebGLSupport(new FakeCanvas(null) as unknown as HTMLCanvasElement);
+
+    expect(result.supported).toBe(false);
+    expect(result.version).toBeNull();
+    expect(result.error).toContain("not supported");
   });
 
-  it('returns a readable error when no context can be created', () => {
-    const canvas = {
-      getContext: () => null
-    } as unknown as HTMLCanvasElement;
+  it("returns readable context creation errors", () => {
+    const result = detectWebGLSupport(new FakeCanvas(null, true) as unknown as HTMLCanvasElement);
 
-    const result = createWebGLContext(canvas);
-
-    expect(result.gl).toBeNull();
-    expect(result.contextKind).toBeNull();
-    expect(result.error?.message).toContain('WebGL is not supported');
+    expect(result.supported).toBe(false);
+    expect(result.error).toContain("blocked by browser policy");
   });
-});
 
-describe('compileShader', () => {
-  it('throws shader compiler logs in error messages', () => {
-    const gl = makeShaderGl({
-      getShaderParameter: () => false,
-      getShaderInfoLog: () => 'line 1: syntax error'
-    });
+  it("draws a triangle and updates frame/draw stats", () => {
+    const gl = new FakeGL();
+    const renderer = createWebGLRenderer({ canvas: new FakeCanvas(gl) as unknown as HTMLCanvasElement });
 
-    expect(() => compileShader(gl, gl.VERTEX_SHADER, 'bad shader')).toThrow(
-      /WebGL shader compile failed: line 1: syntax error/
-    );
+    renderer.drawTriangle();
+
+    expect(gl.viewport).toHaveBeenCalledWith(0, 0, 320, 200);
+    expect(gl.drawArrays).toHaveBeenCalledWith(gl.TRIANGLES, 0, 3);
+    expect(renderer.stats.frame).toBe(1);
+    expect(renderer.stats.drawCalls).toBe(1);
   });
-});
 
-describe('createProgram', () => {
-  it('throws linker logs in error messages', () => {
-    const gl = makeShaderGl({
-      getProgramParameter: () => false,
-      getProgramInfoLog: () => 'varying mismatch'
-    });
+  it("surfaces shader compile logs", () => {
+    const gl = new FakeGL();
+    gl.failCompile = true;
+    const renderer = createWebGLRenderer({ canvas: new FakeCanvas(gl) as unknown as HTMLCanvasElement });
 
-    expect(() => createProgram(gl, 'vertex', 'fragment')).toThrow(
-      /WebGL program link failed: varying mismatch/
-    );
+    expect(() => renderer.createProgram({ vertex: "bad", fragment: "bad" })).toThrow(/shader compile failed: mock shader log/);
   });
-});
 
-describe('createVertexBuffer', () => {
-  it('uploads data and unbinds the ARRAY_BUFFER target', () => {
-    const buffer = {} as WebGLBuffer;
-    const bindCalls: Array<WebGLBuffer | null> = [];
-    let uploaded: Float32Array | null = null;
-    const gl = {
-      ARRAY_BUFFER: 34962,
-      STATIC_DRAW: 35044,
-      createBuffer: () => buffer,
-      bindBuffer: (_target: number, value: WebGLBuffer | null) => {
-        bindCalls.push(value);
-      },
-      bufferData: (_target: number, data: BufferSource | null, _usage: number) => {
-        uploaded = data as Float32Array;
-      }
-    } as unknown as WebGLRenderingContext;
-    const data = new Float32Array([0, 1, 2]);
+  it("surfaces program link logs", () => {
+    const gl = new FakeGL();
+    gl.failLink = true;
+    const renderer = createWebGLRenderer({ canvas: new FakeCanvas(gl) as unknown as HTMLCanvasElement });
 
-    const result = createVertexBuffer(gl, data);
+    expect(() => renderer.createProgram({ vertex: "ok", fragment: "ok" })).toThrow(/program link failed: mock linker log/);
+  });
 
-    expect(result).toBe(buffer);
-    expect(uploaded).toBe(data);
-    expect(bindCalls).toEqual([buffer, null]);
+  it("validates buffers, missing attributes, and idempotent dispose", () => {
+    const gl = new FakeGL();
+    const renderer = createWebGLRenderer({ canvas: new FakeCanvas(gl) as unknown as HTMLCanvasElement });
+    const program = renderer.createProgram({ vertex: "ok", fragment: "ok" });
+
+    expect(() => renderer.createVertexBuffer(new Float32Array())).toThrow(/must not be empty/);
+
+    const buffer = renderer.createVertexBuffer(new Float32Array([0, 0, 1, 1, 1]));
+    expect(() => renderer.drawArrays({ program, vertexBuffer: buffer, vertexCount: 1, attributes: [{ name: "missing", size: 2 }] })).toThrow(/missing/);
+
+    renderer.dispose();
+    renderer.dispose();
+
+    expect(gl.deleteBuffer).toHaveBeenCalledTimes(1);
+    expect(gl.deleteProgram).toHaveBeenCalledTimes(1);
+    expect(() => renderer.clear()).toThrow(/disposed/);
   });
 });

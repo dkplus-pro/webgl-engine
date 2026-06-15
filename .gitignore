@@ -1,8 +1,9 @@
 node_modules
 .pnpm-store
+.turbo
 dist
 .next
-.turbo
 coverage
+*.tsbuildinfo
 .env*.local
 .DS_Store
