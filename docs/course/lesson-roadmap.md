@@ -117,8 +117,3 @@ lesson-09-release-hardening
 | demo 只靠肉眼              | 回归不可控                  | 每个 demo 至少有 browser smoke 和验收清单      |
 | Next.js 污染引擎           | package 引入 React/Next     | demo 只托管 canvas；engine framework-neutral   |
 | 性能优化过早               | MVP 被架构拖慢              | 记录 baseline，优化放到 hardening 阶段         |
-
-## 7. 已实现课时
-
-- [Lesson 00 — Monorepo Baseline](./lesson-00-monorepo-baseline.md)：对应 Phase 0，建立 pnpm workspace、Turborepo、TypeScript、ESLint、Rollup package 约定。
-- [Lesson 01 — WebGL Render Bootstrap](./lesson-01-render-bootstrap.md)：对应 Phase 1，建立 `@webgl-engine/render-webgl` 和 `apps/demo-01-render-bootstrap`，完成 canvas/WebGL/shader/buffer/first primitive。

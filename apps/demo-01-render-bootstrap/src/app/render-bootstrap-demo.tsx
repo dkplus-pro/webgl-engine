@@ -1,7 +1,12 @@
-'use client';
+"use client";
 
-import { createRenderer, isWebGLSupported, type RenderStats, type WebGLSupportStatus } from '@webgl-engine/render-webgl';
-import { useEffect, useRef, useState } from 'react';
+import {
+  createRenderer,
+  isWebGLSupported,
+  type RenderStats,
+  type WebGLSupportStatus,
+} from "@webgl-engine/render-webgl";
+import { useEffect, useRef, useState } from "react";
 
 type DemoState = {
   support: WebGLSupportStatus | null;
@@ -14,7 +19,7 @@ export function RenderBootstrapDemo() {
   const [state, setState] = useState<DemoState>({
     support: null,
     stats: { frame: 0, drawCalls: 0 },
-    error: null
+    error: null,
   });
 
   useEffect(() => {
@@ -26,7 +31,11 @@ export function RenderBootstrapDemo() {
     let animationFrame = 0;
     let disposed = false;
     const support = isWebGLSupported(() => canvas);
-    setState((current) => ({ ...current, support, error: support.reason ?? null }));
+    setState((current) => ({
+      ...current,
+      support,
+      error: support.reason ?? null,
+    }));
 
     if (!support.supported) {
       return undefined;
@@ -34,7 +43,7 @@ export function RenderBootstrapDemo() {
 
     try {
       const renderer = createRenderer(canvas, {
-        clearColor: [0.035, 0.045, 0.075, 1]
+        clearColor: [0.035, 0.045, 0.075, 1],
       });
 
       const render = () => {
@@ -57,7 +66,7 @@ export function RenderBootstrapDemo() {
       setState({
         support,
         stats: { frame: 0, drawCalls: 0 },
-        error: error instanceof Error ? error.message : String(error)
+        error: error instanceof Error ? error.message : String(error),
       });
       return undefined;
     }
@@ -66,14 +75,16 @@ export function RenderBootstrapDemo() {
   const supportLabel = state.support?.supported
     ? `Supported (${state.support.contextKind})`
     : state.support
-      ? 'Unsupported'
-      : 'Checking…';
+      ? "Unsupported"
+      : "Checking…";
 
   return (
     <div className="demo-grid">
       <div className="canvas-panel">
         <canvas ref={canvasRef} aria-label="WebGL triangle render target" />
-        {state.error ? <p className="fallback">Fallback: {state.error}</p> : null}
+        {state.error ? (
+          <p className="fallback">Fallback: {state.error}</p>
+        ) : null}
       </div>
       <dl className="status-panel" aria-label="WebGL render status">
         <div>

@@ -1,22 +1,20 @@
-import typescript from '@rollup/plugin-typescript';
-import dts from 'rollup-plugin-dts';
+import dts from "rollup-plugin-dts";
 
 export default [
   {
-    input: 'src/index.ts',
+    input: "dist/esm/index.js",
     output: {
-      file: 'dist/index.js',
-      format: 'esm',
-      sourcemap: true
+      file: "dist/index.js",
+      format: "esm",
+      sourcemap: true,
     },
-    plugins: [typescript({ tsconfig: './tsconfig.build.json' })]
   },
   {
-    input: 'src/index.ts',
+    input: "dist/types/index.d.ts",
     output: {
-      file: 'dist/index.d.ts',
-      format: 'esm'
+      file: "dist/index.d.ts",
+      format: "esm",
     },
-    plugins: [dts()]
-  }
+    plugins: [dts()],
+  },
 ];

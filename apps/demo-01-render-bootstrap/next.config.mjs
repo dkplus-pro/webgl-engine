@@ -1,6 +1,9 @@
+import { fileURLToPath } from "node:url";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@webgl-engine/render-webgl']
+  outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
+  transpilePackages: ["@webgl-engine/render-webgl"],
 };
 
 export default nextConfig;
