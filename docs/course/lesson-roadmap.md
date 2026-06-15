@@ -34,6 +34,7 @@
 
 Phase 0 + Phase 1 的课程交付必须与实现分支保持同一完成标准：
 
+- [Phase 0 + Phase 1 Review Notes](./phase-0-1-review-notes.md) records the implementation review checklist, unavailable checks, and post-merge verification commands.
 - Lesson 00 对齐根目录 workspace、Turborepo、package 发布形态和统一验证命令。
 - Lesson 01 对齐 `packages/render-webgl` 的 public API、`apps/demo-01-render-bootstrap` 的浏览器状态展示和 WebGL fallback。
 - demo 只能通过 public workspace dependency 使用 `@webgl-engine/render-webgl`，禁止 deep import internal。
