@@ -19,8 +19,8 @@
 
 | 课时 | 模块/阶段 | Demo | 学习重点 | 提交建议 |
 | --- | --- | --- | --- | --- |
-| Lesson 00 | 工程基线 | 无功能 demo | Turborepo、workspace、Rollup、课程结构 | `chore(repo): setup monorepo baseline` |
-| Lesson 01 | WebGL 启动 | `01-render-bootstrap` | canvas、context、shader、buffer、draw | `feat(render-webgl): draw first primitive` |
+| [Lesson 00](./lesson-00-monorepo-baseline.md) | 工程基线 | 无功能 demo | Turborepo、workspace、Rollup、课程结构 | `chore(repo): setup monorepo baseline` |
+| [Lesson 01](./lesson-01-render-bootstrap.md) | WebGL 启动 | `01-render-bootstrap` | canvas、context、shader、buffer、draw | `feat(render-webgl): draw first primitive` |
 | Lesson 02 | Math/Transform/Camera | `02-transform-camera` | Vec/Mat/Quat、MVP matrix、camera | `feat(math): add transform and camera math` |
 | Lesson 03 | ECS Core | `03-ecs-moving-entities` | entity、component、query、system、schedule | `feat(core): implement ecs core` |
 | Lesson 04 | ECS 渲染桥 | `04-ecs-render-bridge` | render extraction、draw command、scene components | `feat(scene): render ecs entities` |
@@ -30,7 +30,18 @@
 | Lesson 08 | Mini Game | `08-mini-game` | game state、rules、public API integration | `feat(app): build mini game vertical slice` |
 | Lesson 09 | Hardening/Release | `09-stress-and-regression` | performance、browser smoke、npm release | `chore(release): prepare engine packages` |
 
-## 3. Lesson 模板
+## 3. Phase 0 + Phase 1 执行验收补充
+
+Phase 0 + Phase 1 的课程交付必须与实现分支保持同一完成标准：
+
+- Lesson 00 对齐根目录 workspace、Turborepo、package 发布形态和统一验证命令。
+- Lesson 01 对齐 `packages/render-webgl` 的 public API、`apps/demo-01-render-bootstrap` 的浏览器状态展示和 WebGL fallback。
+- demo 只能通过 public workspace dependency 使用 `@webgl-engine/render-webgl`，禁止 deep import internal。
+- 阶段验收记录必须包含 install/build/typecheck/test/lint/browser smoke 的 PASS/FAIL 或不可用原因。
+- Phase 1 不引入 ECS、Transform、Camera、Asset、Input 或 Engine façade；这些能力从 Lesson 02 以后再展开。
+
+
+## 4. Lesson 模板
 
 后续每个课时建议使用以下结构：
 
@@ -60,7 +71,7 @@
 ## 本课提交
 ```
 
-## 4. 课程与提交节奏
+## 5. 课程与提交节奏
 
 建议每个模块以一个“学习 checkpoint”提交完成，提交时必须同步：
 
@@ -92,7 +103,7 @@ lesson-08-mini-game
 lesson-09-release-hardening
 ```
 
-## 5. 课程验收清单
+## 6. 课程验收清单
 
 - [ ] 读者能在 Lesson 00 理解最终要做什么、怎么运行 demo、怎么验证。
 - [ ] 每个新 public concept 都有定义，并链接到首次出现的课时。
@@ -102,7 +113,7 @@ lesson-09-release-hardening
 - [ ] WebGL context、shader、asset、ECS lifecycle、game loop cleanup 的失败路径都有说明。
 - [ ] 课程路径和代码提交/tag 对齐，读者可以按历史 diff 学习。
 
-## 6. 风险与防偏
+## 7. 风险与防偏
 
 | 风险 | 表现 | 处理方式 |
 | --- | --- | --- |
