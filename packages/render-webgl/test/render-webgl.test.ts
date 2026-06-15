@@ -29,6 +29,18 @@ describe("@webgl-engine/render-webgl", () => {
     expect(() => createRenderer({ canvas })).toThrow(WebGLEngineError);
   });
 
+  it("reports readable context creation exceptions", () => {
+    const canvas = createFakeCanvas({
+      context: null,
+      throwOnGetContext: new Error("GPU process unavailable"),
+    });
+
+    expect(detectWebGLSupport(canvas)).toEqual({
+      supported: false,
+      error: "GPU process unavailable",
+    });
+  });
+
   it("creates a renderer from a WebGL2 context and clears a frame", () => {
     const gl = new FakeWebGLContext();
     const renderer = createRenderer({
@@ -62,21 +74,128 @@ describe("@webgl-engine/render-webgl", () => {
     );
   });
 
+  it("includes readable fragment shader compile errors", () => {
+    const gl = new FakeWebGLContext({
+      fragmentShaderCompileOk: false,
+      shaderInfoLog: "bad fragment source",
+    });
+
+    expect(() =>
+      createShaderProgram(gl as unknown as WebGLRenderingContext, {
+        label: "fragment unit test shader",
+        vertexSource: "void main() {}",
+        fragmentSource: "bad",
+      }),
+    ).toThrow(
+      /Failed to compile fragment shader for fragment unit test shader: bad fragment source/,
+    );
+  });
+
+  it("falls back to a WebGL1 context when WebGL2 is unavailable", () => {
+    const gl = new FakeWebGLContext();
+    const canvas = createFakeCanvas({ context: gl, supportedContext: "webgl" });
+
+    expect(detectWebGLSupport(canvas)).toEqual({
+      supported: true,
+      contextType: "webgl",
+    });
+
+    const renderer = createRenderer({ canvas });
+
+    expect(renderer.contextType).toBe("webgl");
+  });
+
+  it("includes readable program link errors and cleans temporary shaders", () => {
+    const gl = new FakeWebGLContext({
+      programLinkOk: false,
+      programInfoLog: "varying mismatch",
+    });
+
+    expect(() =>
+      createShaderProgram(gl as unknown as WebGLRenderingContext, {
+        label: "link failure shader",
+        vertexSource: "void main() {}",
+        fragmentSource: "void main() {}",
+      }),
+    ).toThrow(
+      /Failed to link shader program link failure shader: varying mismatch/,
+    );
+    expect(gl.calls).toContain("deleteProgram");
+    expect(gl.calls.filter((call) => call === "deleteShader")).toHaveLength(2);
+  });
+
+  it("rejects empty vertex buffers before issuing GPU uploads", () => {
+    const gl = new FakeWebGLContext();
+
+    expect(() =>
+      createArrayBuffer(
+        gl as unknown as WebGLRenderingContext,
+        new Float32Array(),
+      ),
+    ).toThrow(/array buffer data must not be empty/);
+    expect(gl.calls).not.toContain("createBuffer");
+    expect(gl.calls).not.toContain("bufferData");
+  });
+
   it("uploads vertex data, draws a triangle, and disposes GPU handles", () => {
     const gl = new FakeWebGLContext();
     const renderer = createRenderer({
       canvas: createFakeCanvas({ context: gl }),
     });
-    const primitive = createColoredTrianglePrimitive(renderer);
+    const primitiveVertices = new Float32Array([
+      0, 0.72, 1, 0.35, 0.25, -0.72, -0.58, 0.2, 0.75, 1, 0.72, -0.58, 0.45, 1,
+      0.45,
+    ]);
+    const primitive = createColoredTrianglePrimitive(
+      renderer,
+      primitiveVertices,
+    );
 
     renderer.draw(primitive);
     primitive.dispose();
+    primitive.dispose();
 
     expect(renderer.frameCount).toBe(1);
-    expect(gl.calls).toContain("bufferData");
-    expect(gl.calls).toContain("drawArrays");
-    expect(gl.calls).toContain("deleteBuffer");
-    expect(gl.calls).toContain("deleteProgram");
+    expect(gl.bufferDataCalls).toEqual([
+      {
+        target: gl.ARRAY_BUFFER,
+        data: primitiveVertices,
+        usage: gl.STATIC_DRAW,
+      },
+    ]);
+    expect(gl.drawArraysCalls).toEqual([
+      { mode: gl.TRIANGLES, first: 0, count: 3 },
+    ]);
+    expect(gl.vertexAttribPointerCalls).toEqual([
+      {
+        index: 0,
+        size: 2,
+        type: gl.FLOAT,
+        normalized: false,
+        stride: 20,
+        offset: 0,
+      },
+      {
+        index: 1,
+        size: 3,
+        type: gl.FLOAT,
+        normalized: false,
+        stride: 20,
+        offset: 8,
+      },
+    ]);
+    expect(gl.calls.filter((call) => call === "deleteBuffer")).toHaveLength(1);
+    expect(gl.calls.filter((call) => call === "deleteProgram")).toHaveLength(1);
+  });
+
+  it("rejects renderer use after dispose", () => {
+    const renderer = createRenderer({
+      canvas: createFakeCanvas({ context: new FakeWebGLContext() }),
+    });
+
+    renderer.dispose();
+
+    expect(() => renderer.clear()).toThrow(/already been disposed/);
   });
 
   it("runs the render bootstrap loop and cancels it on dispose", () => {

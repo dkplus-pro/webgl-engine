@@ -7,7 +7,7 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
-    "test": "vitest run",
+    "test": "vitest run && node scripts/smoke.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint app test --ext .ts,.tsx"
   },

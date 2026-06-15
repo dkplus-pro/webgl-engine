@@ -1,19 +1,42 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createRenderBootstrap } from "@webgl-engine/render-webgl";
 
-const demoSource = readFileSync(
-  join(process.cwd(), "app/render-bootstrap-demo.tsx"),
-  "utf8",
-);
+const appRoot = process.cwd();
+const sourceRoots = [join(appRoot, "app"), join(appRoot, "test")];
+
+function collectSourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    const stat = statSync(path);
+    if (stat.isDirectory()) {
+      return collectSourceFiles(path);
+    }
+    return /\.(tsx?|jsx?|mjs)$/.test(entry) ? [path] : [];
+  });
+}
 
 describe("demo-01-render-bootstrap public boundaries", () => {
-  it("uses the render-webgl package root export and no deep imports", () => {
+  it("uses the render-webgl package root export and no deep imports across app sources", () => {
     expect(typeof createRenderBootstrap).toBe("function");
-    expect(demoSource).toMatch(/from ["']@webgl-engine\/render-webgl["']/);
-    expect(demoSource).not.toMatch(
-      /@webgl-engine\/render-webgl\/(src|dist|internal)/,
+
+    const files = sourceRoots.flatMap(collectSourceFiles);
+    const imports = files.map((file) => ({
+      file: relative(appRoot, file),
+      source: readFileSync(file, "utf8"),
+    }));
+
+    expect(
+      imports.some(({ source }) =>
+        /from ["']@webgl-engine\/render-webgl["']/.test(source),
+      ),
+    ).toBe(true);
+
+    const deepImports = imports.filter(({ source }) =>
+      /from ["']@webgl-engine\/render-webgl\//.test(source),
     );
+
+    expect(deepImports).toEqual([]);
   });
 });
