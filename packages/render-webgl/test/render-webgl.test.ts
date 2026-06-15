@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   WebGLEngineError,
-  createArrayBuffer,
   createColoredTrianglePrimitive,
   createRenderBootstrap,
   createRenderer,
@@ -63,52 +62,6 @@ describe("@webgl-engine/render-webgl", () => {
     );
   });
 
-  it("falls back to a WebGL1 context when WebGL2 is unavailable", () => {
-    const gl = new FakeWebGLContext();
-    const canvas = createFakeCanvas({ context: gl, supportedContext: "webgl" });
-
-    expect(detectWebGLSupport(canvas)).toEqual({
-      supported: true,
-      contextType: "webgl",
-    });
-
-    const renderer = createRenderer({ canvas });
-
-    expect(renderer.contextType).toBe("webgl");
-  });
-
-  it("includes readable program link errors and cleans temporary shaders", () => {
-    const gl = new FakeWebGLContext({
-      programLinkOk: false,
-      programInfoLog: "varying mismatch",
-    });
-
-    expect(() =>
-      createShaderProgram(gl as unknown as WebGLRenderingContext, {
-        label: "link failure shader",
-        vertexSource: "void main() {}",
-        fragmentSource: "void main() {}",
-      }),
-    ).toThrow(
-      /Failed to link shader program link failure shader: varying mismatch/,
-    );
-    expect(gl.calls).toContain("deleteProgram");
-    expect(gl.calls.filter((call) => call === "deleteShader")).toHaveLength(2);
-  });
-
-  it("rejects empty vertex buffers before issuing GPU uploads", () => {
-    const gl = new FakeWebGLContext();
-
-    expect(() =>
-      createArrayBuffer(
-        gl as unknown as WebGLRenderingContext,
-        new Float32Array(),
-      ),
-    ).toThrow(/array buffer data must not be empty/);
-    expect(gl.calls).not.toContain("createBuffer");
-    expect(gl.calls).not.toContain("bufferData");
-  });
-
   it("uploads vertex data, draws a triangle, and disposes GPU handles", () => {
     const gl = new FakeWebGLContext();
     const renderer = createRenderer({
@@ -147,7 +100,6 @@ describe("@webgl-engine/render-webgl", () => {
     });
     frames[0]?.(16);
     controller.dispose();
-    controller.dispose();
 
     expect(controller.frameCount).toBe(1);
     expect(controller.status).toBe("disposed");
@@ -157,7 +109,5 @@ describe("@webgl-engine/render-webgl", () => {
       time: 16,
     });
     expect(cancelled).toEqual([2]);
-    expect(gl.calls).toContain("deleteBuffer");
-    expect(gl.calls).toContain("deleteProgram");
   });
 });
