@@ -1,7 +1,12 @@
 export type WebGLContext = WebGLRenderingContext | WebGL2RenderingContext;
 export type WebGLContextType = "webgl2" | "webgl" | "experimental-webgl";
 
-export type WebGLContextKind = "webgl2" | "webgl";
+export interface ColorRGBA {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+  readonly a: number;
+}
 
 export interface WebGLSupportStatus {
   readonly supported: boolean;
@@ -89,115 +94,6 @@ export class WebGLEngineError extends Error {
   }
 }
 
-export function createWebGLContext(
-  canvas: HTMLCanvasElement,
-  options: CreateContextOptions = {},
-): WebGLContextResult {
-  const attributes: WebGLContextAttributes = {
-    ...DEFAULT_CONTEXT_ATTRIBUTES,
-    alpha: options.alpha ?? DEFAULT_CONTEXT_ATTRIBUTES.alpha,
-    antialias: options.antialias ?? DEFAULT_CONTEXT_ATTRIBUTES.antialias,
-    depth: options.depth ?? DEFAULT_CONTEXT_ATTRIBUTES.depth,
-    stencil: options.stencil ?? DEFAULT_CONTEXT_ATTRIBUTES.stencil,
-    preserveDrawingBuffer:
-      options.preserveDrawingBuffer ??
-      DEFAULT_CONTEXT_ATTRIBUTES.preserveDrawingBuffer,
-  };
-
-  const preferWebGL2 = options.preferWebGL2 ?? true;
-  const names: WebGLContextKind[] = preferWebGL2
-    ? ["webgl2", "webgl"]
-    : ["webgl", "webgl2"];
-
-  for (const name of names) {
-    const gl = canvas.getContext(
-      name,
-      attributes,
-    ) as WebGLRendererContext | null;
-    if (gl) {
-      return { gl, contextKind: name };
-    }
-  }
-
-  return {
-    gl: null,
-    contextKind: null,
-    error: new Error(
-      "WebGL is not supported by this browser or context creation was blocked.",
-    ),
-  };
-}
-
-export function compileShader(
-  gl: WebGLRendererContext,
-  type: number,
-  source: string,
-): WebGLShader {
-  const shader = gl.createShader(type);
-  if (!shader) {
-    throw new Error("Unable to allocate WebGL shader.");
-  }
-
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    const log =
-      gl.getShaderInfoLog(shader) ?? "No shader compiler log was provided.";
-    gl.deleteShader(shader);
-    throw new Error(`WebGL shader compile failed: ${log}`);
-  }
-
-  return shader;
-}
-
-export function createProgram(
-  gl: WebGLRendererContext,
-  vertexSource: string,
-  fragmentSource: string,
-): WebGLProgram {
-  const vertexShader = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
-  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
-  const program = gl.createProgram();
-
-  if (!program) {
-    gl.deleteShader(vertexShader);
-    gl.deleteShader(fragmentShader);
-    throw new Error("Unable to allocate WebGL program.");
-  }
-
-  gl.attachShader(program, vertexShader);
-  gl.attachShader(program, fragmentShader);
-  gl.linkProgram(program);
-  gl.deleteShader(vertexShader);
-  gl.deleteShader(fragmentShader);
-
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    const log =
-      gl.getProgramInfoLog(program) ?? "No program linker log was provided.";
-    gl.deleteProgram(program);
-    throw new Error(`WebGL program link failed: ${log}`);
-  }
-
-  return program;
-}
-
-export function createVertexBuffer(
-  gl: WebGLRendererContext,
-  data: Float32Array,
-  usage: number = gl.STATIC_DRAW,
-): WebGLBuffer {
-  const buffer = gl.createBuffer();
-  if (!buffer) {
-    throw new Error("Unable to allocate WebGL buffer.");
-  }
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, data, usage);
-  gl.bindBuffer(gl.ARRAY_BUFFER, null);
-  return buffer;
-}
-
 export class WebGLRenderer {
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGLContext;
@@ -221,14 +117,8 @@ export class WebGLRenderer {
     }
 
     this.gl = context.gl;
-    this.contextKind = context.contextKind;
-    this.clearColor = options.clearColor ?? [0.04, 0.055, 0.085, 1];
-    this.program = createProgram(
-      this.gl,
-      TRIANGLE_VERTEX_SHADER,
-      TRIANGLE_FRAGMENT_SHADER,
-    );
-    this.triangleBuffer = createVertexBuffer(this.gl, TRIANGLE_VERTICES);
+    this.contextType = context.type;
+    this.gl.enable(this.gl.DEPTH_TEST);
   }
 
   get frameCount(): number {
@@ -286,32 +176,8 @@ export class WebGLRenderer {
 
   draw(primitive: DrawPrimitive): void {
     this.assertActive();
-    this.resizeToDisplaySize();
-    this.clear();
-    this.drawPrimitive({
-      program: this.program,
-      vertexBuffer: this.triangleBuffer,
-      geometry: {
-        vertices: TRIANGLE_VERTICES,
-        vertexCount: 3,
-        attributes: [
-          {
-            name: "a_position",
-            size: 2,
-            stride: 5 * Float32Array.BYTES_PER_ELEMENT,
-            offset: 0,
-          },
-          {
-            name: "a_color",
-            size: 3,
-            stride: 5 * Float32Array.BYTES_PER_ELEMENT,
-            offset: 2 * Float32Array.BYTES_PER_ELEMENT,
-          },
-        ],
-      },
-    });
-    this.stats.frame += 1;
-    return this.getStats();
+    primitive.draw();
+    this.frames += 1;
   }
 
   dispose(): void {

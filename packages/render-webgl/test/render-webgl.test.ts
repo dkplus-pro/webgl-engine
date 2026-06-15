@@ -9,61 +9,13 @@ import {
 } from "../src/index";
 import { FakeWebGLContext, createFakeCanvas } from "./fake-webgl";
 
-function makeShaderGl(
-  overrides: Partial<WebGLRenderingContext> = {},
-): WebGLRenderingContext {
-  const shader = {} as WebGLShader;
-  const program = {} as WebGLProgram;
-  return {
-    VERTEX_SHADER: 35633,
-    FRAGMENT_SHADER: 35632,
-    COMPILE_STATUS: 35713,
-    LINK_STATUS: 35714,
-    createShader: () => shader,
-    shaderSource: () => undefined,
-    compileShader: () => undefined,
-    getShaderParameter: () => true,
-    getShaderInfoLog: () => null,
-    deleteShader: () => undefined,
-    createProgram: () => program,
-    attachShader: () => undefined,
-    linkProgram: () => undefined,
-    getProgramParameter: () => true,
-    getProgramInfoLog: () => null,
-    deleteProgram: () => undefined,
-    ...overrides,
-  } as unknown as WebGLRenderingContext;
-}
+const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
+const originalCancelAnimationFrame = globalThis.cancelAnimationFrame;
 
-describe("createWebGLContext", () => {
-  it("prefers WebGL2 and falls back to WebGL when unavailable", () => {
-    const calls: string[] = [];
-    const webgl = {} as WebGLRenderingContext;
-    const canvas = {
-      getContext(name: string) {
-        calls.push(name);
-        return name === "webgl" ? webgl : null;
-      },
-    } as unknown as HTMLCanvasElement;
-
-    const result = createWebGLContext(canvas);
-
-    expect(result.gl).toBe(webgl);
-    expect(result.contextKind).toBe("webgl");
-    expect(calls).toEqual(["webgl2", "webgl"]);
-  });
-
-  it("returns a readable error when no context can be created", () => {
-    const canvas = {
-      getContext: () => null,
-    } as unknown as HTMLCanvasElement;
-
-    const result = createWebGLContext(canvas);
-
-    expect(result.gl).toBeNull();
-    expect(result.contextKind).toBeNull();
-    expect(result.error?.message).toContain("WebGL is not supported");
-  });
+afterEach(() => {
+  globalThis.requestAnimationFrame = originalRequestAnimationFrame;
+  globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
+  vi.restoreAllMocks();
 });
 
 describe("@webgl-engine/render-webgl", () => {
@@ -74,10 +26,7 @@ describe("@webgl-engine/render-webgl", () => {
       supported: false,
       error: "WebGL context creation returned null.",
     });
-
-    expect(() => compileShader(gl, gl.VERTEX_SHADER, "bad shader")).toThrow(
-      /WebGL shader compile failed: line 1: syntax error/,
-    );
+    expect(() => createRenderer({ canvas })).toThrow(WebGLEngineError);
   });
 
   it("creates a renderer from a WebGL2 context and clears a frame", () => {
