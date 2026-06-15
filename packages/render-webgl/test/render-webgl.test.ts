@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   WebGLEngineError,
+  createArrayBuffer,
   createColoredTrianglePrimitive,
   createRenderBootstrap,
   createRenderer,

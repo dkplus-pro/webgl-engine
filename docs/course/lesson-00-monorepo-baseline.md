@@ -4,7 +4,7 @@
 
 - 理解为什么引擎课程使用 pnpm workspace + Turborepo。
 - 认识 `apps/*` 与 `packages/*` 的依赖方向。
-- 学会运行全仓库 build、typecheck、test、lint。
+- 学会运行全仓库 build、typecheck、test、lint、format。
 
 ## 本课交付
 
@@ -35,6 +35,7 @@ pnpm build
 pnpm typecheck
 pnpm test
 pnpm lint
+pnpm format
 ```
 
 ## 常见错误

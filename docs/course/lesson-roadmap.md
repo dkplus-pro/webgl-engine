@@ -32,7 +32,7 @@
 
 ## 2.1 已实现课时
 
-- [Lesson 00 — Monorepo baseline](./lesson-00-repo-baseline.md)
+- [Lesson 00 — Monorepo baseline](./lesson-00-monorepo-baseline.md)
 - [Lesson 01 — WebGL render bootstrap](./lesson-01-render-bootstrap.md)
 
 ## 3. Lesson 模板
@@ -85,7 +85,7 @@
 建议标签：
 
 ```text
-lesson-00-repo-baseline
+lesson-00-monorepo-baseline
 lesson-01-render-bootstrap
 lesson-02-transform-camera
 lesson-03-ecs-core
