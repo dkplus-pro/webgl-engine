@@ -7,7 +7,10 @@ Phase 1 WebGL renderer package for the JS 3D WebGL ECS engine course.
 Import only from the package root:
 
 ```ts
-import { createRenderer, isWebGLSupported } from "@webgl-engine/render-webgl";
+import {
+  createRenderBootstrap,
+  createRenderer,
+} from "@webgl-engine/render-webgl";
 ```
 
 The package currently provides:

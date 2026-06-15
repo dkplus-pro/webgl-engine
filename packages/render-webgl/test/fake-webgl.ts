@@ -30,38 +30,38 @@ export class FakeWebGLContext {
     this.options = {
       shaderCompileOk: options.shaderCompileOk ?? true,
       programLinkOk: options.programLinkOk ?? true,
-      shaderInfoLog: options.shaderInfoLog ?? 'shader failed',
-      programInfoLog: options.programInfoLog ?? 'link failed'
+      shaderInfoLog: options.shaderInfoLog ?? "shader failed",
+      programInfoLog: options.programInfoLog ?? "link failed",
     };
   }
 
   enable(): void {
-    this.calls.push('enable');
+    this.calls.push("enable");
   }
 
   viewport(): void {
-    this.calls.push('viewport');
+    this.calls.push("viewport");
   }
 
   clearColor(): void {
-    this.calls.push('clearColor');
+    this.calls.push("clearColor");
   }
 
   clear(): void {
-    this.calls.push('clear');
+    this.calls.push("clear");
   }
 
   createShader(): WebGLShader {
-    this.calls.push('createShader');
+    this.calls.push("createShader");
     return {} as WebGLShader;
   }
 
   shaderSource(): void {
-    this.calls.push('shaderSource');
+    this.calls.push("shaderSource");
   }
 
   compileShader(): void {
-    this.calls.push('compileShader');
+    this.calls.push("compileShader");
   }
 
   getShaderParameter(): boolean {
@@ -73,20 +73,20 @@ export class FakeWebGLContext {
   }
 
   deleteShader(): void {
-    this.calls.push('deleteShader');
+    this.calls.push("deleteShader");
   }
 
   createProgram(): WebGLProgram {
-    this.calls.push('createProgram');
+    this.calls.push("createProgram");
     return {} as WebGLProgram;
   }
 
   attachShader(): void {
-    this.calls.push('attachShader');
+    this.calls.push("attachShader");
   }
 
   linkProgram(): void {
-    this.calls.push('linkProgram');
+    this.calls.push("linkProgram");
   }
 
   getProgramParameter(): boolean {
@@ -98,49 +98,51 @@ export class FakeWebGLContext {
   }
 
   deleteProgram(): void {
-    this.calls.push('deleteProgram');
+    this.calls.push("deleteProgram");
   }
 
   createBuffer(): WebGLBuffer {
-    this.calls.push('createBuffer');
+    this.calls.push("createBuffer");
     return {} as WebGLBuffer;
   }
 
   bindBuffer(): void {
-    this.calls.push('bindBuffer');
+    this.calls.push("bindBuffer");
   }
 
   bufferData(): void {
-    this.calls.push('bufferData');
+    this.calls.push("bufferData");
   }
 
   deleteBuffer(): void {
-    this.calls.push('deleteBuffer');
+    this.calls.push("deleteBuffer");
   }
 
   getAttribLocation(_program: WebGLProgram, name: string): number {
-    return name === 'a_position' ? 0 : 1;
+    return name === "a_position" ? 0 : 1;
   }
 
   useProgram(): void {
-    this.calls.push('useProgram');
+    this.calls.push("useProgram");
   }
 
   enableVertexAttribArray(): void {
-    this.calls.push('enableVertexAttribArray');
+    this.calls.push("enableVertexAttribArray");
   }
 
   vertexAttribPointer(): void {
-    this.calls.push('vertexAttribPointer');
+    this.calls.push("vertexAttribPointer");
   }
 
   drawArrays(): void {
-    this.calls.push('drawArrays');
+    this.calls.push("drawArrays");
   }
 }
 
-export function createFakeCanvas(options: FakeCanvasOptions): HTMLCanvasElement {
-  const supportedContext = options.supportedContext ?? 'webgl2';
+export function createFakeCanvas(
+  options: FakeCanvasOptions,
+): HTMLCanvasElement {
+  const supportedContext = options.supportedContext ?? "webgl2";
   return {
     width: 320,
     height: 180,
@@ -148,6 +150,6 @@ export function createFakeCanvas(options: FakeCanvasOptions): HTMLCanvasElement 
     clientHeight: 180,
     getContext(contextType: string) {
       return contextType === supportedContext ? options.context : null;
-    }
+    },
   } as HTMLCanvasElement;
 }

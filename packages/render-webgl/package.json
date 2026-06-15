@@ -4,7 +4,10 @@
   "description": "Phase 1 WebGL bootstrap renderer for the JS 3D WebGL ECS engine course.",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

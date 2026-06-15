@@ -1,8 +1,10 @@
 node_modules
-dist
-.next
 .turbo
-coverage
+**/.next
+**/dist
 pnpm-lock.yaml
 AGENTS.md
+
 docs/project-plan.md
+docs/architecture/engine-architecture.md
+docs/course/lesson-roadmap.md
