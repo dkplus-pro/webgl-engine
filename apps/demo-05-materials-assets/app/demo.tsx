@@ -26,7 +26,10 @@ const textureFixtures: Record<string, TextureDescriptor> = {
 
 export function Demo() {
   const server = useMemo(
-    () => createAssetServer([createJsonAssetLoader<TextureDescriptor>(textureFixtures)]),
+    () =>
+      createAssetServer([
+        createJsonAssetLoader<TextureDescriptor>(textureFixtures),
+      ]),
     [],
   );
   const material = useMemo<MaterialDescriptor>(
@@ -69,13 +72,16 @@ export function Demo() {
         <p className="eyebrow">Lesson 05 · Materials and assets</p>
         <h1>Asset lifecycle with material fallback</h1>
         <p className="summary">
-          This demo consumes <code>@webgl-engine/assets</code> through its public
-          package export. It loads one procedural texture, records one missing
-          asset as an error state, and releases both handles on unmount.
+          This demo consumes <code>@webgl-engine/assets</code> through its
+          public package export. It loads one procedural texture, records one
+          missing asset as an error state, and releases both handles on unmount.
         </p>
       </section>
 
-      <section className="demo-card material-grid" aria-label="Material asset cards">
+      <section
+        className="demo-card material-grid"
+        aria-label="Material asset cards"
+      >
         <article className="panel">
           <div
             className="swatch"
@@ -102,7 +108,9 @@ export function Demo() {
           <p className="panel-label">Missing asset fallback</p>
           <h2>Fallback material remains renderable</h2>
           <p>Status: {missingState}</p>
-          <pre>{state?.missing.error?.message ?? "Waiting for loader result"}</pre>
+          <pre>
+            {state?.missing.error?.message ?? "Waiting for loader result"}
+          </pre>
         </article>
       </section>
 

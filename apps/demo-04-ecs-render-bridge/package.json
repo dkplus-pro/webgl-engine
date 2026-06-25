@@ -17,6 +17,7 @@
     "react-dom": "^19.2.7",
     "@webgl-engine/core": "workspace:*",
     "@webgl-engine/math": "workspace:*",
-    "@webgl-engine/scene": "workspace:*"
+    "@webgl-engine/scene": "workspace:*",
+    "@webgl-engine/engine": "workspace:*"
   }
 }

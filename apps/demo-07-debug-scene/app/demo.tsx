@@ -17,7 +17,10 @@ export function Demo() {
   const input = useMemo(() => createInputState(), []);
   const [tick, setTick] = useState(0);
 
-  const stats = useMemo(() => tracker.record(16 + (tick % 3) * 2), [tick, tracker]);
+  const stats = useMemo(
+    () => tracker.record(16 + (tick % 3) * 2),
+    [tick, tracker],
+  );
   const snapshot = createDebugSnapshot({
     label: "demo-07-debug-scene",
     overlay: overlay.snapshot,
@@ -34,13 +37,17 @@ export function Demo() {
         <h1>Debug overlay snapshots without mutating scene state</h1>
         <p className="summary">
           This demo consumes <code>@webgl-engine/devtools</code>,
-          <code>@webgl-engine/assets</code>, and <code>@webgl-engine/input</code>
+          <code>@webgl-engine/assets</code>, and{" "}
+          <code>@webgl-engine/input</code>
           through public package exports. Toggle overlay options and advance a
           deterministic stats sample without changing the scene counts.
         </p>
       </section>
 
-      <section className="demo-card debug-grid" aria-label="Debug scene controls">
+      <section
+        className="demo-card debug-grid"
+        aria-label="Debug scene controls"
+      >
         <article
           className={`overlay-preview ${snapshot.overlay.showBounds ? "bounds" : ""} ${
             snapshot.overlay.showWireframe ? "wireframe" : ""
@@ -48,7 +55,9 @@ export function Demo() {
           aria-label="Debug overlay preview"
         >
           <p className="panel-label">Overlay preview</p>
-          <h2>{snapshot.overlay.enabled ? "Overlay enabled" : "Overlay disabled"}</h2>
+          <h2>
+            {snapshot.overlay.enabled ? "Overlay enabled" : "Overlay disabled"}
+          </h2>
           <p>{formatFrameStats(snapshot.stats)}</p>
         </article>
 

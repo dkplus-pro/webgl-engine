@@ -28,4 +28,6 @@ if (failures.length > 0) {
   throw new Error(`Public import boundary failed:\n${failures.join("\n")}`);
 }
 
-console.log(`PASS public import boundary: ${sourceFiles.length} source files scanned.`);
+console.log(
+  `PASS public import boundary: ${sourceFiles.length} source files scanned.`,
+);

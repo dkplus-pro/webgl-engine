@@ -5,9 +5,22 @@ import { createEngine, createSpriteEntity } from "@webgl-engine/engine";
 import type { Engine, EngineFrame, RenderPacket2D } from "@webgl-engine/engine";
 
 type DemoStatus =
-  | { readonly state: "booting"; readonly frameCount: 0; readonly packets: readonly RenderPacket2D[] }
-  | { readonly state: "running"; readonly frameCount: number; readonly packets: readonly RenderPacket2D[] }
-  | { readonly state: "unsupported"; readonly frameCount: 0; readonly packets: readonly RenderPacket2D[]; readonly error: string };
+  | {
+      readonly state: "booting";
+      readonly frameCount: 0;
+      readonly packets: readonly RenderPacket2D[];
+    }
+  | {
+      readonly state: "running";
+      readonly frameCount: number;
+      readonly packets: readonly RenderPacket2D[];
+    }
+  | {
+      readonly state: "unsupported";
+      readonly frameCount: 0;
+      readonly packets: readonly RenderPacket2D[];
+      readonly error: string;
+    };
 
 function deferStatusUpdate(update: () => void): void {
   window.setTimeout(update, 0);
@@ -54,12 +67,14 @@ export function EcsRenderBridgeDemo() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
-      deferStatusUpdate(() => setStatus({
-        state: "unsupported",
-        frameCount: 0,
-        packets: [],
-        error: "Canvas element was not mounted.",
-      }));
+      deferStatusUpdate(() =>
+        setStatus({
+          state: "unsupported",
+          frameCount: 0,
+          packets: [],
+          error: "Canvas element was not mounted.",
+        }),
+      );
       return undefined;
     }
 
@@ -87,12 +102,14 @@ export function EcsRenderBridgeDemo() {
       engineRef.current = engine;
       engine.start();
     } catch (error) {
-      deferStatusUpdate(() => setStatus({
-        state: "unsupported",
-        frameCount: 0,
-        packets: [],
-        error: error instanceof Error ? error.message : String(error),
-      }));
+      deferStatusUpdate(() =>
+        setStatus({
+          state: "unsupported",
+          frameCount: 0,
+          packets: [],
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
 
     return () => {
@@ -107,14 +124,19 @@ export function EcsRenderBridgeDemo() {
         <p className="eyebrow">Lesson 04 · ECS render bridge</p>
         <h1>Scene components become render packets</h1>
         <p className="summary">
-          This demo imports only <code>@webgl-engine/engine</code>. The scene layer
-          extracts sprite components into render packets, and the engine submits
-          those packets to the WebGL renderer without the app deep-importing any internals.
+          This demo imports only <code>@webgl-engine/engine</code>. The scene
+          layer extracts sprite components into render packets, and the engine
+          submits those packets to the WebGL renderer without the app
+          deep-importing any internals.
         </p>
       </section>
 
       <section className="viewport-card" aria-label="ECS render bridge output">
-        <canvas ref={canvasRef} className="render-canvas" aria-label="ECS render packet canvas" />
+        <canvas
+          ref={canvasRef}
+          className="render-canvas"
+          aria-label="ECS render packet canvas"
+        />
         {status.state === "unsupported" ? (
           <div className="fallback" role="alert">
             <strong>Bridge fallback</strong>

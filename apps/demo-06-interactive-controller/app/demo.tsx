@@ -15,7 +15,9 @@ interface ActorState {
 
 export function Demo() {
   const input = useMemo(() => createInputState(), []);
-  const [snapshot, setSnapshot] = useState<InputSnapshot>(() => input.snapshot());
+  const [snapshot, setSnapshot] = useState<InputSnapshot>(() =>
+    input.snapshot(),
+  );
   const [actor, setActor] = useState<ActorState>({ x: 108, y: 108 });
 
   useEffect(() => {
@@ -67,8 +69,15 @@ export function Demo() {
         </p>
       </section>
 
-      <section className="demo-card controller-grid" aria-label="Interactive controller">
-        <article className="panel actor-stage" tabIndex={0} aria-label="Actor movement stage">
+      <section
+        className="demo-card controller-grid"
+        aria-label="Interactive controller"
+      >
+        <article
+          className="panel actor-stage"
+          tabIndex={0}
+          aria-label="Actor movement stage"
+        >
           <div
             className="actor"
             aria-label="Controlled actor"

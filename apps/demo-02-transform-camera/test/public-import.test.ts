@@ -18,7 +18,10 @@ describe("demo-02-transform-camera public boundaries", () => {
   it("uses only @webgl-engine package root exports", () => {
     const files = sourceRoots.flatMap(collectSourceFiles);
     const deepImports = files
-      .map((file) => ({ file: relative(appRoot, file), source: readFileSync(file, "utf8") }))
+      .map((file) => ({
+        file: relative(appRoot, file),
+        source: readFileSync(file, "utf8"),
+      }))
       .filter(({ source }) => /from ["']@webgl-engine\/[^"']+\//.test(source));
 
     expect(deepImports).toEqual([]);

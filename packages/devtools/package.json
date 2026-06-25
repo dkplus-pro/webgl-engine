@@ -4,7 +4,10 @@
   "description": "Phase 7 debug snapshot and overlay state helpers.",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -4,7 +4,10 @@
   "description": "Phase 6 keyboard, pointer, and frame input state helpers.",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

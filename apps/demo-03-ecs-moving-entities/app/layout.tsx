@@ -4,8 +4,7 @@ import "./styles.css";
 
 export const metadata: Metadata = {
   title: "Lesson 03 — ECS Moving Entities",
-  description:
-    "Phase 3 ECS core demo for the JS 3D WebGL ECS engine course.",
+  description: "Phase 3 ECS core demo for the JS 3D WebGL ECS engine course.",
 };
 
 export default function RootLayout({

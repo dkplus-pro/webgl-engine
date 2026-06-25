@@ -10,9 +10,22 @@ import type {
 } from "@webgl-engine/engine";
 
 type RuntimeStatus =
-  | { readonly state: "booting"; readonly frameCount: 0; readonly snapshot: MiniGameSnapshot | undefined }
-  | { readonly state: "playing"; readonly frameCount: number; readonly snapshot: MiniGameSnapshot }
-  | { readonly state: "unsupported"; readonly frameCount: 0; readonly snapshot: MiniGameSnapshot | undefined; readonly error: string };
+  | {
+      readonly state: "booting";
+      readonly frameCount: 0;
+      readonly snapshot: MiniGameSnapshot | undefined;
+    }
+  | {
+      readonly state: "playing";
+      readonly frameCount: number;
+      readonly snapshot: MiniGameSnapshot;
+    }
+  | {
+      readonly state: "unsupported";
+      readonly frameCount: 0;
+      readonly snapshot: MiniGameSnapshot | undefined;
+      readonly error: string;
+    };
 
 function deferStatusUpdate(update: () => void): void {
   window.setTimeout(update, 0);
@@ -32,12 +45,14 @@ export function MiniGameDemo() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
-      deferStatusUpdate(() => setStatus({
-        state: "unsupported",
-        frameCount: 0,
-        snapshot: undefined,
-        error: "Canvas element was not mounted.",
-      }));
+      deferStatusUpdate(() =>
+        setStatus({
+          state: "unsupported",
+          frameCount: 0,
+          snapshot: undefined,
+          error: "Canvas element was not mounted.",
+        }),
+      );
       return undefined;
     }
 
@@ -76,12 +91,14 @@ export function MiniGameDemo() {
 
       frameHandle = window.requestAnimationFrame(frame);
     } catch (error) {
-      deferStatusUpdate(() => setStatus({
-        state: "unsupported",
-        frameCount: 0,
-        snapshot: undefined,
-        error: error instanceof Error ? error.message : String(error),
-      }));
+      deferStatusUpdate(() =>
+        setStatus({
+          state: "unsupported",
+          frameCount: 0,
+          snapshot: undefined,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
 
     const onKeyDown = (event: KeyboardEvent) => updateKey(event, true);
@@ -124,14 +141,19 @@ export function MiniGameDemo() {
         <p className="eyebrow">Lesson 08 · Mini game vertical slice</p>
         <h1>Public engine API drives a small arcade loop</h1>
         <p className="summary">
-          Use <kbd>A</kbd>/<kbd>D</kbd> or arrow keys to move the paddle. The demo consumes
-          <code>@webgl-engine/engine</code> only, while deterministic game state stays testable
-          without DOM or WebGL.
+          Use <kbd>A</kbd>/<kbd>D</kbd> or arrow keys to move the paddle. The
+          demo consumes
+          <code>@webgl-engine/engine</code> only, while deterministic game state
+          stays testable without DOM or WebGL.
         </p>
       </section>
 
       <section className="viewport-card" aria-label="Mini game output">
-        <canvas ref={canvasRef} className="render-canvas" aria-label="Mini game canvas" />
+        <canvas
+          ref={canvasRef}
+          className="render-canvas"
+          aria-label="Mini game canvas"
+        />
         {status.state === "unsupported" ? (
           <div className="fallback" role="alert">
             <strong>Mini-game fallback</strong>

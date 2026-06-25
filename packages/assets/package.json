@@ -4,7 +4,10 @@
   "description": "Phase 5 async asset cache with fallback-safe lifecycle management.",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
