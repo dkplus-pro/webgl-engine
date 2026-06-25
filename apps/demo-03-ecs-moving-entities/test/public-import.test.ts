@@ -35,9 +35,9 @@ describe("demo-03-ecs-moving-entities public boundaries", () => {
         /from ["']@webgl-engine\/core["']/.test(source),
       ),
     ).toBe(true);
-    expect(
-      imports.some(({ source }) => source.includes("createWorld")),
-    ).toBe(true);
+    expect(imports.some(({ source }) => source.includes("createWorld"))).toBe(
+      true,
+    );
 
     const deepImports = imports.filter(({ source }) =>
       /from ["']@webgl-engine\/core\//.test(source),

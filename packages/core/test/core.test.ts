@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ECSCoreError,
   createComponentType,
+  createEventQueue,
   createResourceType,
   createSchedule,
   createWorld,
@@ -56,7 +57,10 @@ describe("@webgl-engine/core", () => {
     expect(world.query(Position, Velocity)).toEqual([
       {
         entity: moving,
-        components: [{ x: 0, y: 0 }, { x: 1, y: -1 }],
+        components: [
+          { x: 0, y: 0 },
+          { x: 1, y: -1 },
+        ],
       },
     ]);
 
@@ -117,13 +121,16 @@ describe("@webgl-engine/core", () => {
       }
     });
 
-    const repeatMovement = createSchedule().addSystem("movement", ({ world }) => {
-      for (const { components } of world.query(Position, Velocity)) {
-        const [position, velocity] = components;
-        position.x += velocity.x;
-        position.y += velocity.y;
-      }
-    });
+    const repeatMovement = createSchedule().addSystem(
+      "movement",
+      ({ world }) => {
+        for (const { components } of world.query(Position, Velocity)) {
+          const [position, velocity] = components;
+          position.x += velocity.x;
+          position.y += velocity.y;
+        }
+      },
+    );
 
     for (let index = 0; index < 3; index += 1) {
       movement.run(first.world, 1 / 30);
@@ -139,14 +146,38 @@ describe("@webgl-engine/core", () => {
     });
   });
 
+  it("queues and drains typed events deterministically", () => {
+    const queue = createEventQueue<{
+      readonly type: string;
+      readonly entity: number;
+    }>();
+
+    queue.publish({ type: "spawned", entity: 1 });
+    queue.publish({ type: "destroyed", entity: 1 });
+
+    expect(queue.events).toEqual([
+      { type: "spawned", entity: 1 },
+      { type: "destroyed", entity: 1 },
+    ]);
+    expect(queue.drain()).toEqual([
+      { type: "spawned", entity: 1 },
+      { type: "destroyed", entity: 1 },
+    ]);
+    expect(queue.events).toEqual([]);
+
+    queue.publish({ type: "spawned", entity: 2 });
+    queue.clear();
+    expect(queue.events).toEqual([]);
+  });
+
   it("rejects invalid world and schedule operations with readable errors", () => {
     const world = createWorld();
     const schedule = createSchedule();
 
     expect(() => createComponentType(" ")).toThrow(ECSCoreError);
-    expect(() => world.addComponent(404 as never, Position, { x: 0, y: 0 })).toThrow(
-      /not alive/,
-    );
+    expect(() =>
+      world.addComponent(404 as never, Position, { x: 0, y: 0 }),
+    ).toThrow(/not alive/);
     expect(() => world.requireResource(TickCount)).toThrow(/TickCount/);
     expect(() => schedule.run(world, Number.NaN)).toThrow(/deltaTime/);
   });

@@ -12,16 +12,16 @@ export interface ResourceType<T> {
   readonly kind: "resource";
 }
 
-export type ComponentValue<T> = T extends ComponentType<infer Value>
-  ? Value
-  : never;
+export type ComponentValue<T> =
+  T extends ComponentType<infer Value> ? Value : never;
 
 export type QueryComponents<T extends readonly ComponentType<unknown>[]> = {
   readonly [Index in keyof T]: ComponentValue<T[Index]>;
 };
 
 export interface QueryResult<
-  T extends readonly ComponentType<unknown>[] = readonly ComponentType<unknown>[],
+  T extends readonly ComponentType<unknown>[] =
+    readonly ComponentType<unknown>[],
 > {
   readonly entity: Entity;
   readonly components: QueryComponents<T>;
@@ -39,6 +39,37 @@ export type System = (context: SystemContext) => void;
 export interface ScheduledSystem {
   readonly label: string;
   readonly run: System;
+}
+
+export interface EventReader<T> {
+  readonly events: readonly T[];
+  clear(): void;
+}
+
+export class EventQueue<T> implements EventReader<T> {
+  private readonly pending: T[] = [];
+
+  publish(event: T): void {
+    this.pending.push(event);
+  }
+
+  get events(): readonly T[] {
+    return [...this.pending];
+  }
+
+  drain(): readonly T[] {
+    const events = [...this.pending];
+    this.pending.length = 0;
+    return events;
+  }
+
+  clear(): void {
+    this.pending.length = 0;
+  }
+}
+
+export function createEventQueue<T>(): EventQueue<T> {
+  return new EventQueue<T>();
 }
 
 export class ECSCoreError extends Error {
@@ -98,11 +129,7 @@ export class World {
     return [...this.aliveEntities].sort(compareEntity);
   }
 
-  addComponent<T>(
-    entity: Entity,
-    type: ComponentType<T>,
-    component: T,
-  ): this {
+  addComponent<T>(entity: Entity, type: ComponentType<T>, component: T): this {
     this.assertEntityAlive(entity);
     this.storeFor(type).set(entity, component);
     return this;
@@ -233,7 +260,9 @@ export class Schedule {
 
   run(world: World, deltaTime: number): void {
     if (!Number.isFinite(deltaTime) || deltaTime < 0) {
-      throw new ECSCoreError("Schedule deltaTime must be a finite non-negative number.");
+      throw new ECSCoreError(
+        "Schedule deltaTime must be a finite non-negative number.",
+      );
     }
 
     this.elapsedTime += deltaTime;

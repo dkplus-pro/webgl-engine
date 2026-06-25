@@ -93,7 +93,10 @@ export function ECSMovingEntitiesDemo() {
       </section>
 
       <section className="arena-card" aria-label="ECS moving entities arena">
-        <div className="arena" style={{ width: ARENA_SIZE, height: ARENA_SIZE }}>
+        <div
+          className="arena"
+          style={{ width: ARENA_SIZE, height: ARENA_SIZE }}
+        >
           {snapshots.map((snapshot) => (
             <span
               key={snapshot.id}
@@ -137,7 +140,10 @@ export function ECSMovingEntitiesDemo() {
   );
 }
 
-function createDemoWorld(): { readonly world: World; readonly schedule: Schedule } {
+function createDemoWorld(): {
+  readonly world: World;
+  readonly schedule: Schedule;
+} {
   const world = createWorld();
   const schedule = createSchedule();
   world.setResource(TickState, { frame: 0 });
@@ -164,7 +170,11 @@ function createDemoWorld(): { readonly world: World; readonly schedule: Schedule
       currentWorld.requireResource(TickState).frame += 1;
     })
     .addSystem("movement", ({ world: currentWorld, deltaTime }) => {
-      for (const { components } of currentWorld.query(Position, Velocity, Sprite)) {
+      for (const { components } of currentWorld.query(
+        Position,
+        Velocity,
+        Sprite,
+      )) {
         const [position, velocity, sprite] = components;
         position.x += velocity.x * deltaTime;
         position.y += velocity.y * deltaTime;
