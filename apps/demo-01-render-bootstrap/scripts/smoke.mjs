@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const appDir = process.cwd();
+const workspaceRoot = resolve(appDir, "../..");
 const page = readFileSync(resolve(appDir, "app/page.tsx"), "utf8");
 const component = readFileSync(
   resolve(appDir, "app/render-bootstrap-demo.tsx"),
