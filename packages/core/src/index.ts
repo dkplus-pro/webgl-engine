@@ -7,14 +7,14 @@ export interface ComponentType<T> {
   readonly id: symbol;
   readonly name: string;
   readonly kind: "component";
-  readonly __value?: (value: T) => T;
+  readonly __value?: T;
 }
 
 export interface ResourceType<T> {
   readonly id: symbol;
   readonly name: string;
   readonly kind: "resource";
-  readonly __value?: (value: T) => T;
+  readonly __value?: T;
 }
 
 export type ComponentValue<T> =
