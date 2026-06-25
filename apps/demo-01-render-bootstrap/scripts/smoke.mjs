@@ -26,4 +26,6 @@ for (const requiredText of [
   }
 }
 
-console.log("PASS demo smoke: public package import, visible status/frame/fallback UI, and cleanup are present.");
+console.log(
+  "PASS demo smoke: public package import, visible status/frame/fallback UI, and cleanup are present.",
+);
