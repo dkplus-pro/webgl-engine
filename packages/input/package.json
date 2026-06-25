@@ -1,0 +1,21 @@
+{
+  "name": "@webgl-engine/input",
+  "version": "0.1.0",
+  "description": "Phase 6 deterministic keyboard and pointer input state for the JS 3D WebGL ECS engine course.",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "rollup -c",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test --ext .ts"
+  }
+}
