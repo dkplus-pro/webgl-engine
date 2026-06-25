@@ -14,6 +14,10 @@ type RuntimeStatus =
   | { readonly state: "playing"; readonly frameCount: number; readonly snapshot: MiniGameSnapshot }
   | { readonly state: "unsupported"; readonly frameCount: 0; readonly snapshot: MiniGameSnapshot | undefined; readonly error: string };
 
+function deferStatusUpdate(update: () => void): void {
+  window.setTimeout(update, 0);
+}
+
 export function MiniGameDemo() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -28,12 +32,12 @@ export function MiniGameDemo() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
-      setStatus({
+      deferStatusUpdate(() => setStatus({
         state: "unsupported",
         frameCount: 0,
         snapshot: undefined,
         error: "Canvas element was not mounted.",
-      });
+      }));
       return undefined;
     }
 
@@ -72,12 +76,12 @@ export function MiniGameDemo() {
 
       frameHandle = window.requestAnimationFrame(frame);
     } catch (error) {
-      setStatus({
+      deferStatusUpdate(() => setStatus({
         state: "unsupported",
         frameCount: 0,
         snapshot: undefined,
         error: error instanceof Error ? error.message : String(error),
-      });
+      }));
     }
 
     const onKeyDown = (event: KeyboardEvent) => updateKey(event, true);

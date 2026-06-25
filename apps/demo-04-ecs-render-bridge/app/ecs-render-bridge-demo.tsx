@@ -9,6 +9,10 @@ type DemoStatus =
   | { readonly state: "running"; readonly frameCount: number; readonly packets: readonly RenderPacket2D[] }
   | { readonly state: "unsupported"; readonly frameCount: 0; readonly packets: readonly RenderPacket2D[]; readonly error: string };
 
+function deferStatusUpdate(update: () => void): void {
+  window.setTimeout(update, 0);
+}
+
 export function EcsRenderBridgeDemo() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -50,12 +54,12 @@ export function EcsRenderBridgeDemo() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
-      setStatus({
+      deferStatusUpdate(() => setStatus({
         state: "unsupported",
         frameCount: 0,
         packets: [],
         error: "Canvas element was not mounted.",
-      });
+      }));
       return undefined;
     }
 
@@ -83,12 +87,12 @@ export function EcsRenderBridgeDemo() {
       engineRef.current = engine;
       engine.start();
     } catch (error) {
-      setStatus({
+      deferStatusUpdate(() => setStatus({
         state: "unsupported",
         frameCount: 0,
         packets: [],
         error: error instanceof Error ? error.message : String(error),
-      });
+      }));
     }
 
     return () => {
