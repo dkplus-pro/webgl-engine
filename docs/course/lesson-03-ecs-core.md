@@ -12,6 +12,10 @@
 - Demo: `apps/demo-03-ecs-moving-entities`
 - Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
+## 当前 public API 对齐
+
+`@webgl-engine/core` 当前 root exports 包括 `Entity`、`ComponentType`、`ResourceType`、`QueryResult`、`SystemContext`、`System`、`EventQueue`、`ECSCoreError`、`createComponentType`、`createResourceType`、`createWorld`、`createSchedule`、`World` 与 `Schedule`。Lesson 03 示例应使用这些名称，不再使用旧草案中的 `defineComponent`/`defineResource`。
+
 ## 核心概念
 
 entity、component、query、resource、schedule order、fixed tick determinism

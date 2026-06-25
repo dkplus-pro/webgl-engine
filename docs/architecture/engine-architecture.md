@@ -123,7 +123,7 @@ ECS 上的 3D 场景语义层：
 - `AssetServer`
 - `AssetHandle<T>`
 - loader contracts
-- loading/ready/error/disposed states
+- loading/ready/error/released states
 - cache/release/dispose
 
 要求：GPU 资源创建通过 renderer/device adapter，不散落在 loader 内部。
@@ -215,9 +215,9 @@ Canvas WebGL context
 
 课程文档必须跟随实际 public surface：
 
-- Lesson 00-01 已匹配当前 `@webgl-engine/render-webgl` 与 `demo-01-render-bootstrap` 实现。
-- Lesson 02-09 在对应 package/demo 合并前只作为实现验收文档；不得把尚未导出的函数、类或类型写成稳定 API。
-- 每个新 lesson 合并前必须检查：package root `exports`、demo 是否只用 public imports、验证命令是否真实存在、README/roadmap 链接是否可达。
+- Lesson 00-09 已有对应 demo/course 文件，文档必须随 package root exports 与 demo package 名称更新。
+- Lesson 02-09 的 API 说明以 `packages/*/src/index.ts` root exports 为准；不得把未导出的函数、类或类型写成稳定 API。
+- 每个 lesson 更新前必须检查：package root `exports`、demo 是否只用 public imports、验证命令是否真实存在、README/roadmap 链接是否可达.
 - 如果 demo 需要 internal helper 才能跑通，应回到 package 设计补 public/experimental contract，而不是让文档鼓励 deep import。
 - 文档中的 `public`、`experimental`、`internal` 必须与 package export 策略一致。
 

@@ -12,6 +12,12 @@
 - Demo: `apps/demo-06-interactive-controller`
 - Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
+## 当前 public API 对齐
+
+`@webgl-engine/input` 当前 root exports 包括 `PointerState`、`InputState`、`KeyboardTarget`、`bindKeyboardInput` 与 `createInputState`。`InputState` 提供 `keyDown`、`keyUp`、`blur`、`setPointer`、`isHeld`、`wasPressed`、`wasReleased`、`pointer`、`heldKeys` 与 `nextFrame`。
+
+`@webgl-engine/engine` 当前 root exports 包括 `TickInfo`、`EngineOptions`、`Engine` 与 `createEngine`；`Engine.tick` 会 clamp delta，并在 tick 后推进 input frame。
+
 ## 核心概念
 
 timestep clamp、pressed/released/held、blur cleanup、engine tick

@@ -27,7 +27,7 @@ pnpm smoke:boundaries
 pnpm --filter demo-09-stress-and-regression dev
 ```
 
-后续 demo 合并后，使用对应 `pnpm --filter demo-0N-* dev/test/build` 命令验收；不要在文档中引用尚未从 package root export 的内部 API。
+每个 demo 都可以使用对应 `pnpm --filter demo-0N-* dev/test/build` 命令验收；文档和 demo 都不要引用未从 package root export 的内部 API。
 
 ## 目标
 

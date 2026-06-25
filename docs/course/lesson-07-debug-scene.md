@@ -12,6 +12,10 @@
 - Demo: `apps/demo-07-debug-scene`
 - Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
+## 当前 public API 对齐
+
+`@webgl-engine/devtools` 当前 root exports 包括 `DebugSnapshot`、`OverlayState`、`createDebugSnapshot`、`toggleOverlay` 与 `defaultOverlayState`。Overlay 字段是 `visible`、`boundsVisible`、`wireframeVisible`，用于 demo UI 状态，不应隐式修改 ECS world。
+
 ## 核心概念
 
 debug snapshot、overlay toggles、entity/system stats、no ECS mutation

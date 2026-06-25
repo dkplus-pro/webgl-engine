@@ -32,7 +32,7 @@
 
 ## 2.1 课时文档状态
 
-已匹配当前主线实现：
+已匹配当前主线实现；后续 API 名称变化时以 package root exports 为准同步：
 
 - [Lesson 00 — Monorepo baseline](./lesson-00-monorepo-baseline.md)
 - [Lesson 01 — WebGL render bootstrap](./lesson-01-render-bootstrap.md)
@@ -44,17 +44,6 @@
 - [Lesson 07 — Debug scene](./lesson-07-debug-scene.md)
 - [Lesson 08 — Mini game](./lesson-08-mini-game.md)
 - [Lesson 09 — Stress and regression](./lesson-09-stress-and-regression.md)
-
-后续课时文档已建立，但必须在对应实现 lane 合并后按实际 public exports、demo 名称和验证命令复核：
-
-- [Lesson 02 — Math、Transform、Camera 与 3D 第一帧](./lesson-02-transform-camera.md)
-- [Lesson 03 — ECS Core、World、Query 与系统调度](./lesson-03-ecs-core.md)
-- [Lesson 04 — 从 ECS 到 Render Packet 的边界设计](./lesson-04-ecs-render-bridge.md)
-- [Lesson 05 — Assets、Texture、Material 与资源生命周期](./lesson-05-materials-assets.md)
-- [Lesson 06 — Game Loop、时间步与输入状态](./lesson-06-loop-input.md)
-- [Lesson 07 — Devtools、Stats、Inspector 与可观察性](./lesson-07-debug-scene.md)
-- [Lesson 08 — Mini Game：用 Public API 组装完整游戏切片](./lesson-08-mini-game.md)
-- [Lesson 09 — Hardening、Performance 与 Release Candidate](./lesson-09-hardening-release.md)
 
 ## 3. Lesson 模板
 

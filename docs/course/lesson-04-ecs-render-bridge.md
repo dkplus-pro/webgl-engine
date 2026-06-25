@@ -12,6 +12,10 @@
 - Demo: `apps/demo-04-ecs-render-bridge`
 - Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
+## 当前 public API 对齐
+
+`@webgl-engine/scene` 当前 root exports 包括 `Camera`、`Mesh`、`Material`、`RenderCommand`、`RenderPacket`、`TransformComponent`、`CameraComponent`、`MeshComponent`、`MaterialComponent`、`createTransform`、`createPerspectiveCamera`、`createMaterial`、`createCubeMesh`、`createQuadMesh`、`extractRenderPacket` 与 `spawnRenderableCube`。本课重点是 scene 生成 renderer-agnostic packet，不在 scene 中直接调用 WebGL。
+
 ## 核心概念
 
 Transform/Camera/Mesh/Material 组件、render packet extraction、scene 与 renderer 解耦

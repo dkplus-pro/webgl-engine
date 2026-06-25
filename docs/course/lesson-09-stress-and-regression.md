@@ -12,6 +12,10 @@
 - Demo: `apps/demo-09-stress-and-regression`
 - Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
+## 当前 public API 对齐
+
+Lesson 09 不新增独立 engine API；它用 `apps/demo-09-stress-and-regression` 对 Lessons 01-08 的 package root exports 做压力/回归验收。当前 demo 依赖 `@webgl-engine/core`、`@webgl-engine/math`、`@webgl-engine/scene` 与 `@webgl-engine/devtools`，并通过 `test` 脚本运行 `scripts/smoke.mjs`。
+
 ## 核心概念
 
 stress packet baseline、public export checks、workspace verification、release checklist

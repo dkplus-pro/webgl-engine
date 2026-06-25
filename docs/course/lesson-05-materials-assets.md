@@ -12,6 +12,10 @@
 - Demo: `apps/demo-05-materials-assets`
 - Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
+## 当前 public API 对齐
+
+`@webgl-engine/assets` 当前 root exports 包括 `AssetState` (`loading | ready | error | released`)、`AssetLoader`、`AssetDisposer`、`AssetRecord`、`AssetCache`、`createJsonAssetLoader` 与 `createMaterial`。文档中资源状态使用 `released`，`dispose` 只描述释放回调/生命周期行为。
+
 ## 核心概念
 
 asset cache hit/miss、fallback、release/dispose、material texture handles
