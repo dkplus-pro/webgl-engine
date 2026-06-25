@@ -7,9 +7,10 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --parallel",
-    "test": "turbo run test",
+    "test": "turbo run test && pnpm run verify:course",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
+    "verify:course": "node scripts/verify-course-boundaries.mjs",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
   },
