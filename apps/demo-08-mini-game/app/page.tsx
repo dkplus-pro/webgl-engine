@@ -1,7 +1,7 @@
 import { createSchedule, createWorld, defineComponent, defineResource } from "@webgl-engine/core";
 import { createEngine } from "@webgl-engine/engine";
 import { vec3 } from "@webgl-engine/math";
-import { TransformComponent, createTransform, spawnRenderableCube } from "@webgl-engine/scene";
+import { TransformComponent, spawnRenderableCube } from "@webgl-engine/scene";
 
 const Score = defineResource<number>("mini.Score");
 const Goal = defineComponent<{ collected: boolean }>("mini.Goal");
