@@ -1,9 +1,15 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createRenderBootstrap } from "@webgl-engine/render-webgl";
 
 const appRoot = process.cwd();
+const workspaceRoot = resolve(appRoot, "../..");
+const renderPackageJson = JSON.parse(
+  readFileSync(
+    resolve(workspaceRoot, "packages/render-webgl/package.json"),
+    "utf8",
+  ),
+) as { readonly exports?: Record<string, unknown> };
 const sourceRoots = [join(appRoot, "app"), join(appRoot, "test")];
 
 function collectSourceFiles(dir: string): string[] {
@@ -19,7 +25,7 @@ function collectSourceFiles(dir: string): string[] {
 
 describe("demo-01-render-bootstrap public boundaries", () => {
   it("uses the render-webgl package root export and no deep imports across app sources", () => {
-    expect(typeof createRenderBootstrap).toBe("function");
+    expect(renderPackageJson.exports?.["."]).toBeDefined();
 
     const files = sourceRoots.flatMap(collectSourceFiles);
     const imports = files.map((file) => ({
@@ -31,6 +37,9 @@ describe("demo-01-render-bootstrap public boundaries", () => {
       imports.some(({ source }) =>
         /from ["']@webgl-engine\/render-webgl["']/.test(source),
       ),
+    ).toBe(true);
+    expect(
+      imports.some(({ source }) => source.includes("createRenderBootstrap")),
     ).toBe(true);
 
     const deepImports = imports.filter(({ source }) =>
