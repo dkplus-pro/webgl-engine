@@ -1,0 +1,25 @@
+{
+  "name": "@webgl-engine/engine",
+  "version": "0.1.0",
+  "description": "Framework-neutral engine facade that bridges scene render packets to the WebGL renderer.",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "rollup -c",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test --ext .ts"
+  },
+  "dependencies": {
+    "@webgl-engine/render-webgl": "workspace:*",
+    "@webgl-engine/scene": "workspace:*"
+  }
+}
