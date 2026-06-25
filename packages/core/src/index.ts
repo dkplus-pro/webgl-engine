@@ -1,114 +1,61 @@
-export type Entity = number;
-export type ComponentType<T> = Readonly<{ name: string }>;
-export type ResourceKey<T> = Readonly<{ name: string }>;
-export type System = (world: World, deltaSeconds: number) => void;
+export type Entity = number & { readonly __entityBrand: unique symbol };
 
-interface EntityRecord {
-  readonly components: Map<string, unknown>;
+export interface ComponentType<T> {
+  readonly id: symbol;
+  readonly name: string;
+  readonly kind: "component";
 }
 
-export function defineComponent<T>(name: string): ComponentType<T> {
-  return Object.freeze({ name });
+export interface ResourceType<T> {
+  readonly id: symbol;
+  readonly name: string;
+  readonly kind: "resource";
 }
 
-export function defineResource<T>(name: string): ResourceKey<T> {
-  return Object.freeze({ name });
+export type ComponentValue<T> = T extends ComponentType<infer Value>
+  ? Value
+  : never;
+
+export type QueryComponents<T extends readonly ComponentType<unknown>[]> = {
+  readonly [Index in keyof T]: ComponentValue<T[Index]>;
+};
+
+export interface QueryResult<
+  T extends readonly ComponentType<unknown>[] = readonly ComponentType<unknown>[],
+> {
+  readonly entity: Entity;
+  readonly components: QueryComponents<T>;
 }
 
-export class World {
-  private nextEntity = 1;
-  private readonly entities = new Map<Entity, EntityRecord>();
-  private readonly resources = new Map<string, unknown>();
+export interface SystemContext {
+  readonly world: World;
+  readonly deltaTime: number;
+  readonly elapsedTime: number;
+  readonly step: number;
+}
 
-  createEntity(): Entity {
-    const entity = this.nextEntity;
-    this.nextEntity += 1;
-    this.entities.set(entity, { components: new Map() });
-    return entity;
-  }
+export type System = (context: SystemContext) => void;
 
-  destroyEntity(entity: Entity): boolean {
-    return this.entities.delete(entity);
-  }
+export interface ScheduledSystem {
+  readonly label: string;
+  readonly run: System;
+}
 
-  get entityCount(): number {
-    return this.entities.size;
-  }
-
-  hasEntity(entity: Entity): boolean {
-    return this.entities.has(entity);
-  }
-
-  addComponent<T>(entity: Entity, type: ComponentType<T>, value: T): this {
-    this.requireEntity(entity).components.set(type.name, value);
-    return this;
-  }
-
-  removeComponent<T>(entity: Entity, type: ComponentType<T>): boolean {
-    return this.requireEntity(entity).components.delete(type.name);
-  }
-
-  getComponent<T>(entity: Entity, type: ComponentType<T>): T | undefined {
-    return this.requireEntity(entity).components.get(type.name) as T | undefined;
-  }
-
-  hasComponent<T>(entity: Entity, type: ComponentType<T>): boolean {
-    return this.requireEntity(entity).components.has(type.name);
-  }
-
-  query(types: readonly ComponentType<unknown>[]): Entity[] {
-    const result: Entity[] = [];
-    for (const [entity, record] of this.entities) {
-      if (types.every((type) => record.components.has(type.name))) {
-        result.push(entity);
-      }
-    }
-    return result;
-  }
-
-  setResource<T>(key: ResourceKey<T>, value: T): this {
-    this.resources.set(key.name, value);
-    return this;
-  }
-
-  getResource<T>(key: ResourceKey<T>): T | undefined {
-    return this.resources.get(key.name) as T | undefined;
-  }
-
-  clear(): void {
-    this.entities.clear();
-    this.resources.clear();
-  }
-
-  private requireEntity(entity: Entity): EntityRecord {
-    const record = this.entities.get(entity);
-    if (!record) {
-      throw new Error(`Entity ${entity} does not exist.`);
-    }
-    return record;
+export class ECSCoreError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ECSCoreError";
   }
 }
 
-export class Schedule {
-  private readonly systems: Array<{ readonly name: string; readonly system: System }> = [];
+export function createComponentType<T>(name: string): ComponentType<T> {
+  assertName(name, "component");
+  return { id: Symbol(name), name, kind: "component" };
+}
 
-  addSystem(name: string, system: System): this {
-    if (this.systems.some((entry) => entry.name === name)) {
-      throw new Error(`System ${name} is already registered.`);
-    }
-    this.systems.push({ name, system });
-    return this;
-  }
-
-  run(world: World, deltaSeconds: number): void {
-    for (const { system } of this.systems) {
-      system(world, deltaSeconds);
-    }
-  }
-
-  listSystems(): string[] {
-    return this.systems.map(({ name }) => name);
-  }
+export function createResourceType<T>(name: string): ResourceType<T> {
+  assertName(name, "resource");
+  return { id: Symbol(name), name, kind: "resource" };
 }
 
 export function createWorld(): World {
@@ -117,4 +64,200 @@ export function createWorld(): World {
 
 export function createSchedule(): Schedule {
   return new Schedule();
+}
+
+export class World {
+  private nextEntityId = 1;
+  private readonly aliveEntities = new Set<Entity>();
+  private readonly componentStores = new Map<symbol, Map<Entity, unknown>>();
+  private readonly resources = new Map<symbol, unknown>();
+
+  createEntity(): Entity {
+    const entity = this.nextEntityId as Entity;
+    this.nextEntityId += 1;
+    this.aliveEntities.add(entity);
+    return entity;
+  }
+
+  destroyEntity(entity: Entity): boolean {
+    if (!this.aliveEntities.delete(entity)) {
+      return false;
+    }
+
+    for (const store of this.componentStores.values()) {
+      store.delete(entity);
+    }
+    return true;
+  }
+
+  hasEntity(entity: Entity): boolean {
+    return this.aliveEntities.has(entity);
+  }
+
+  entities(): readonly Entity[] {
+    return [...this.aliveEntities].sort(compareEntity);
+  }
+
+  addComponent<T>(
+    entity: Entity,
+    type: ComponentType<T>,
+    component: T,
+  ): this {
+    this.assertEntityAlive(entity);
+    this.storeFor(type).set(entity, component);
+    return this;
+  }
+
+  getComponent<T>(entity: Entity, type: ComponentType<T>): T | undefined {
+    if (!this.hasEntity(entity)) {
+      return undefined;
+    }
+    return this.storeFor(type).get(entity) as T | undefined;
+  }
+
+  requireComponent<T>(entity: Entity, type: ComponentType<T>): T {
+    const component = this.getComponent(entity, type);
+    if (component === undefined) {
+      throw new ECSCoreError(
+        `Entity ${entity} does not have component ${type.name}.`,
+      );
+    }
+    return component;
+  }
+
+  hasComponent<T>(entity: Entity, type: ComponentType<T>): boolean {
+    return this.getComponent(entity, type) !== undefined;
+  }
+
+  removeComponent<T>(entity: Entity, type: ComponentType<T>): boolean {
+    return this.storeFor(type).delete(entity);
+  }
+
+  query<T extends readonly ComponentType<unknown>[]>(
+    ...types: T
+  ): readonly QueryResult<T>[] {
+    if (types.length === 0) {
+      return this.entities().map((entity) => ({
+        entity,
+        components: [] as unknown as QueryComponents<T>,
+      }));
+    }
+
+    const [firstType, ...remainingTypes] = types;
+    const firstStore = this.storeFor(firstType);
+    const results: QueryResult<T>[] = [];
+
+    for (const entity of [...firstStore.keys()].sort(compareEntity)) {
+      if (!this.hasEntity(entity)) {
+        continue;
+      }
+
+      const componentValues: unknown[] = [firstStore.get(entity)];
+      let matches = true;
+
+      for (const type of remainingTypes) {
+        const component = this.storeFor(type).get(entity);
+        if (component === undefined) {
+          matches = false;
+          break;
+        }
+        componentValues.push(component);
+      }
+
+      if (matches) {
+        results.push({
+          entity,
+          components: componentValues as QueryComponents<T>,
+        });
+      }
+    }
+
+    return results;
+  }
+
+  setResource<T>(type: ResourceType<T>, value: T): this {
+    this.resources.set(type.id, value);
+    return this;
+  }
+
+  getResource<T>(type: ResourceType<T>): T | undefined {
+    return this.resources.get(type.id) as T | undefined;
+  }
+
+  requireResource<T>(type: ResourceType<T>): T {
+    const value = this.getResource(type);
+    if (value === undefined) {
+      throw new ECSCoreError(`Resource ${type.name} is not set.`);
+    }
+    return value;
+  }
+
+  removeResource<T>(type: ResourceType<T>): boolean {
+    return this.resources.delete(type.id);
+  }
+
+  private storeFor<T>(type: ComponentType<T>): Map<Entity, T> {
+    let store = this.componentStores.get(type.id) as Map<Entity, T> | undefined;
+    if (!store) {
+      store = new Map<Entity, T>();
+      this.componentStores.set(type.id, store);
+    }
+    return store;
+  }
+
+  private assertEntityAlive(entity: Entity): void {
+    if (!this.hasEntity(entity)) {
+      throw new ECSCoreError(`Entity ${entity} is not alive in this world.`);
+    }
+  }
+}
+
+export class Schedule {
+  private readonly systems: ScheduledSystem[] = [];
+  private elapsedTime = 0;
+  private stepCount = 0;
+
+  addSystem(label: string, run: System): this {
+    assertName(label, "system");
+    this.systems.push({ label, run });
+    return this;
+  }
+
+  get size(): number {
+    return this.systems.length;
+  }
+
+  systemLabels(): readonly string[] {
+    return this.systems.map((system) => system.label);
+  }
+
+  run(world: World, deltaTime: number): void {
+    if (!Number.isFinite(deltaTime) || deltaTime < 0) {
+      throw new ECSCoreError("Schedule deltaTime must be a finite non-negative number.");
+    }
+
+    this.elapsedTime += deltaTime;
+    this.stepCount += 1;
+
+    const context: SystemContext = {
+      world,
+      deltaTime,
+      elapsedTime: this.elapsedTime,
+      step: this.stepCount,
+    };
+
+    for (const system of this.systems) {
+      system.run(context);
+    }
+  }
+}
+
+function assertName(name: string, kind: string): void {
+  if (name.trim().length === 0) {
+    throw new ECSCoreError(`ECS ${kind} name must not be empty.`);
+  }
+}
+
+function compareEntity(a: Entity, b: Entity): number {
+  return a - b;
 }

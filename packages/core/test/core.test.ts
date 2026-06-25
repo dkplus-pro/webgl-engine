@@ -1,50 +1,153 @@
 import { describe, expect, it } from "vitest";
-import { createSchedule, createWorld, defineComponent, defineResource } from "../src/index";
+import {
+  ECSCoreError,
+  createComponentType,
+  createResourceType,
+  createSchedule,
+  createWorld,
+} from "../src/index";
 
-interface Position { x: number; }
-interface Velocity { x: number; }
-const Position = defineComponent<Position>("Position");
-const Velocity = defineComponent<Velocity>("Velocity");
-const TickCount = defineResource<number>("TickCount");
+interface Position {
+  x: number;
+  y: number;
+}
+
+interface Velocity {
+  x: number;
+  y: number;
+}
+
+const Position = createComponentType<Position>("Position");
+const Velocity = createComponentType<Velocity>("Velocity");
+const TickCount = createResourceType<{ value: number }>("TickCount");
 
 describe("@webgl-engine/core", () => {
-  it("creates entities, tracks query membership, and removes destroyed entities", () => {
+  it("creates deterministic entity ids and removes destroyed entities from queries", () => {
+    const world = createWorld();
+    const first = world.createEntity();
+    const second = world.createEntity();
+
+    world.addComponent(first, Position, { x: 1, y: 2 });
+    world.addComponent(second, Position, { x: 3, y: 4 });
+
+    expect(world.entities()).toEqual([first, second]);
+    expect(world.query(Position).map(({ entity }) => entity)).toEqual([
+      first,
+      second,
+    ]);
+
+    expect(world.destroyEntity(first)).toBe(true);
+    expect(world.destroyEntity(first)).toBe(false);
+
+    expect(world.hasEntity(first)).toBe(false);
+    expect(world.getComponent(first, Position)).toBeUndefined();
+    expect(world.query(Position).map(({ entity }) => entity)).toEqual([second]);
+  });
+
+  it("updates query membership when components are added and removed", () => {
     const world = createWorld();
     const moving = world.createEntity();
     const staticEntity = world.createEntity();
-    world.addComponent(moving, Position, { x: 0 }).addComponent(moving, Velocity, { x: 2 });
-    world.addComponent(staticEntity, Position, { x: 10 });
-    expect(world.query([Position, Velocity])).toEqual([moving]);
-    world.destroyEntity(moving);
-    expect(world.query([Position, Velocity])).toEqual([]);
+
+    world.addComponent(moving, Position, { x: 0, y: 0 });
+    world.addComponent(staticEntity, Position, { x: 5, y: 5 });
+    world.addComponent(moving, Velocity, { x: 1, y: -1 });
+
+    expect(world.query(Position, Velocity)).toEqual([
+      {
+        entity: moving,
+        components: [{ x: 0, y: 0 }, { x: 1, y: -1 }],
+      },
+    ]);
+
+    expect(world.removeComponent(moving, Velocity)).toBe(true);
+    expect(world.query(Position, Velocity)).toEqual([]);
+    expect(world.query(Position).map(({ entity }) => entity)).toEqual([
+      moving,
+      staticEntity,
+    ]);
   });
 
-  it("runs systems in deterministic order with resources", () => {
-    const world = createWorld().setResource(TickCount, 0);
-    const entity = world.createEntity();
-    world.addComponent(entity, Position, { x: 0 }).addComponent(entity, Velocity, { x: 3 });
-    const order: string[] = [];
-    createSchedule()
-      .addSystem("move", (w, dt) => {
-        order.push("move");
-        for (const id of w.query([Position, Velocity])) {
-          const p = w.getComponent(id, Position);
-          const v = w.getComponent(id, Velocity);
-          if (p && v) p.x += v.x * dt;
-        }
+  it("runs systems in registration order and exposes resources", () => {
+    const world = createWorld();
+    const schedule = createSchedule();
+    const events: string[] = [];
+    world.setResource(TickCount, { value: 0 });
+
+    schedule
+      .addSystem("first", ({ world: currentWorld, step }) => {
+        currentWorld.requireResource(TickCount).value += 1;
+        events.push(`first:${step}`);
       })
-      .addSystem("count", (w) => {
-        order.push("count");
-        w.setResource(TickCount, (w.getResource(TickCount) ?? 0) + 1);
-      })
-      .run(world, 0.5);
-    expect(world.getComponent(entity, Position)?.x).toBe(1.5);
-    expect(world.getResource(TickCount)).toBe(1);
-    expect(order).toEqual(["move", "count"]);
+      .addSystem("second", ({ world: currentWorld, deltaTime }) => {
+        events.push(
+          `second:${currentWorld.requireResource(TickCount).value}:${deltaTime}`,
+        );
+      });
+
+    schedule.run(world, 1 / 60);
+    schedule.run(world, 1 / 60);
+
+    expect(schedule.systemLabels()).toEqual(["first", "second"]);
+    expect(world.requireResource(TickCount)).toEqual({ value: 2 });
+    expect(events).toEqual([
+      "first:1",
+      "second:1:0.016666666666666666",
+      "first:2",
+      "second:2:0.016666666666666666",
+    ]);
   });
 
-  it("prevents duplicate system registration", () => {
-    const schedule = createSchedule().addSystem("noop", () => undefined);
-    expect(() => schedule.addSystem("noop", () => undefined)).toThrow(/already registered/);
+  it("produces deterministic fixed-tick movement", () => {
+    function buildWorld() {
+      const world = createWorld();
+      const entity = world.createEntity();
+      world.addComponent(entity, Position, { x: 0, y: 0 });
+      world.addComponent(entity, Velocity, { x: 2, y: -3 });
+      return { world, entity };
+    }
+
+    const first = buildWorld();
+    const second = buildWorld();
+    const movement = createSchedule().addSystem("movement", ({ world }) => {
+      for (const { components } of world.query(Position, Velocity)) {
+        const [position, velocity] = components;
+        position.x += velocity.x;
+        position.y += velocity.y;
+      }
+    });
+
+    const repeatMovement = createSchedule().addSystem("movement", ({ world }) => {
+      for (const { components } of world.query(Position, Velocity)) {
+        const [position, velocity] = components;
+        position.x += velocity.x;
+        position.y += velocity.y;
+      }
+    });
+
+    for (let index = 0; index < 3; index += 1) {
+      movement.run(first.world, 1 / 30);
+      repeatMovement.run(second.world, 1 / 30);
+    }
+
+    expect(first.world.requireComponent(first.entity, Position)).toEqual(
+      second.world.requireComponent(second.entity, Position),
+    );
+    expect(first.world.requireComponent(first.entity, Position)).toEqual({
+      x: 6,
+      y: -9,
+    });
+  });
+
+  it("rejects invalid world and schedule operations with readable errors", () => {
+    const world = createWorld();
+    const schedule = createSchedule();
+
+    expect(() => createComponentType(" ")).toThrow(ECSCoreError);
+    expect(() => world.addComponent(404 as never, Position, { x: 0, y: 0 })).toThrow(
+      /not alive/,
+    );
+    expect(() => world.requireResource(TickCount)).toThrow(/TickCount/);
+    expect(() => schedule.run(world, Number.NaN)).toThrow(/deltaTime/);
   });
 });

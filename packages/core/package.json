@@ -1,10 +1,13 @@
 {
   "name": "@webgl-engine/core",
   "version": "0.1.0",
-  "description": "Phase 3 deterministic ECS world, queries, resources, and schedules for the WebGL ECS course.",
+  "description": "Framework-neutral ECS core for the JS 3D WebGL ECS engine course.",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
