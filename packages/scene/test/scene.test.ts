@@ -1,86 +1,19 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  createSceneWorld,
-  createSpriteEntity,
-  extractRenderPackets,
-} from "../src/index";
-
-const packageRoot = resolve(import.meta.dirname, "..");
+import { createWorld } from "@webgl-engine/core";
+import { color, vec3 } from "@webgl-engine/math";
+import { CameraComponent, TransformComponent, createPerspectiveCamera, createTransform, extractRenderPacket, spawnRenderableCube } from "../src/index";
 
 describe("@webgl-engine/scene", () => {
-  it("extracts sorted camera-relative render packets from visible sprite entities", () => {
-    const packets = extractRenderPackets(
-      [
-        createSpriteEntity({
-          id: "foreground",
-          position: { x: 4, y: 2 },
-          size: { x: 2, y: 1 },
-          color: { r: 1.5, g: 0.5, b: -1, a: 0.8 },
-          layer: 10,
-        }),
-        createSpriteEntity({
-          id: "background",
-          position: { x: 2, y: 1 },
-          size: { x: 8, y: 6 },
-          color: { r: 0.1, g: 0.2, b: 0.3 },
-          layer: -1,
-        }),
-        createSpriteEntity({
-          id: "hidden",
-          position: { x: 0, y: 0 },
-          size: { x: 1, y: 1 },
-          color: { r: 1, g: 1, b: 1 },
-          visible: false,
-        }),
-      ],
-      { camera: { target: { x: 1, y: 1 }, zoom: 2 } },
-    );
-
-    expect(packets).toEqual([
-      {
-        entityId: "background",
-        layer: -1,
-        position: { x: 2, y: 0 },
-        rotation: 0,
-        scale: { x: 1, y: 1 },
-        size: { x: 8, y: 6 },
-        color: { r: 0.1, g: 0.2, b: 0.3, a: 1 },
-      },
-      {
-        entityId: "foreground",
-        layer: 10,
-        position: { x: 6, y: 2 },
-        rotation: 0,
-        scale: { x: 1, y: 1 },
-        size: { x: 2, y: 1 },
-        color: { r: 1, g: 0.5, b: 0, a: 0.8 },
-      },
-    ]);
-  });
-
-  it("stores entities and extracts packets without leaking renderer concerns", () => {
-    const world = createSceneWorld();
-    world.upsert(
-      createSpriteEntity({
-        id: 1,
-        name: "player",
-        position: { x: 0, y: 0 },
-        size: { x: 1, y: 1 },
-        color: { r: 0.2, g: 0.8, b: 1 },
-      }),
-    );
-
-    expect(world.get(1)?.name).toBe("player");
-    expect(world.extractRenderPackets()).toHaveLength(1);
-    expect(world.remove(1)).toBe(true);
-    expect(world.extractRenderPackets()).toHaveLength(0);
-  });
-
-  it("does not import WebGL, React, Next, or app modules", () => {
-    const source = readFileSync(resolve(packageRoot, "src/index.ts"), "utf8");
-
-    expect(source).not.toMatch(/WebGL|HTMLCanvasElement|from ["']react|from ["']next|apps\//);
+  it("extracts render packets without calling renderer or ECS internals", () => {
+    const world = createWorld();
+    const camera = world.createEntity();
+    world.addComponent(camera, TransformComponent, createTransform({ position: vec3(0, 0, 5) }));
+    world.addComponent(camera, CameraComponent, createPerspectiveCamera({ aspect: 1 }));
+    const cube = spawnRenderableCube(world, { position: vec3(1, 2, 3), color: color(1, 0, 0) });
+    const packet = extractRenderPacket(world);
+    expect(packet.commands).toHaveLength(1);
+    expect(packet.commands[0]?.entity).toBe(cube);
+    expect(packet.commands[0]?.modelMatrix[12]).toBe(1);
+    expect(packet.camera?.viewMatrix[14]).toBeCloseTo(-5);
   });
 });

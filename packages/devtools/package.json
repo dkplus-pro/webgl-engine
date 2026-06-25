@@ -1,7 +1,7 @@
 {
   "name": "@webgl-engine/devtools",
   "version": "0.1.0",
-  "description": "Phase 7 deterministic debug snapshots, stats, and overlay state for the JS 3D WebGL ECS engine course.",
+  "description": "Phase 7 debug snapshot and overlay state helpers.",
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "README.md"],
@@ -17,5 +17,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test --ext .ts"
+  },
+  "dependencies": {
+    "@webgl-engine/core": "workspace:*"
   }
 }

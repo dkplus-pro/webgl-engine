@@ -1,7 +1,7 @@
 {
   "name": "@webgl-engine/scene",
   "version": "0.1.0",
-  "description": "Scene component and render-packet extraction layer for the JS 3D WebGL ECS engine course.",
+  "description": "Phase 4 scene data, cameras, meshes, materials, and render packet extraction.",
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "README.md"],
@@ -17,5 +17,9 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test --ext .ts"
+  },
+  "dependencies": {
+    "@webgl-engine/core": "workspace:*",
+    "@webgl-engine/math": "workspace:*"
   }
 }

@@ -1,27 +1,26 @@
 import typescript from "@rollup/plugin-typescript";
 import dts from "rollup-plugin-dts";
 
-const input = "src/index.ts";
+const external = [/^@webgl-engine\//];
 
 export default [
   {
-    input,
+    input: "src/index.ts",
+    external,
     output: {
       file: "dist/index.js",
       format: "esm",
       sourcemap: true,
     },
-    plugins: [
-      typescript({
-        tsconfig: "./tsconfig.build.json",
-        declaration: true,
-        declarationDir: "dist",
-      }),
-    ],
+    plugins: [typescript({ tsconfig: "./tsconfig.build.json" })],
   },
   {
-    input: "dist/index.d.ts",
-    output: { file: "dist/index.d.ts", format: "esm" },
+    input: "src/index.ts",
+    external,
+    output: {
+      file: "dist/index.d.ts",
+      format: "esm",
+    },
     plugins: [dts()],
   },
 ];

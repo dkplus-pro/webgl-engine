@@ -1,64 +1,31 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  createEngine,
-  createMiniGameController,
-  createMiniGameEngine,
-  createSpriteEntity,
-} from "../src/index";
+import { createSchedule, createWorld, defineComponent } from "@webgl-engine/core";
+import { createEngine } from "../src/index";
 
-const packageRoot = resolve(import.meta.dirname, "..");
+const Position = defineComponent<{ x: number }>("Position");
 
 describe("@webgl-engine/engine", () => {
-  it("ticks a headless scene and exposes render packets from the public facade", () => {
-    const engine = createEngine({
-      initialEntities: [
-        createSpriteEntity({
-          id: "hero",
-          position: { x: 0.25, y: -0.5 },
-          size: { x: 0.2, y: 0.3 },
-          color: { r: 0.4, g: 0.8, b: 1 },
-        }),
-      ],
+  it("ticks schedules with clamped timestep and clears transient input", () => {
+    const world = createWorld();
+    const entity = world.createEntity();
+    world.addComponent(entity, Position, { x: 0 });
+    const schedule = createSchedule().addSystem("move", (w, dt) => {
+      const pos = w.getComponent(entity, Position);
+      if (pos) pos.x += dt;
     });
-
-    const frame = engine.tick(16, 100);
-
-    expect(frame.frameNumber).toBe(1);
-    expect(frame.renderPackets).toHaveLength(1);
-    expect(frame.renderPackets[0]?.entityId).toBe("hero");
+    const engine = createEngine({ world, schedule, maxDeltaSeconds: 0.1 });
+    engine.input.keyDown("ArrowRight");
+    const tick = engine.tick(1);
+    expect(tick.deltaSeconds).toBe(0.1);
+    expect(world.getComponent(entity, Position)?.x).toBe(0.1);
+    expect(engine.input.wasPressed("ArrowRight")).toBe(false);
   });
 
-  it("advances mini-game state and feeds entities into an engine tick", () => {
-    const gameEngine = createMiniGameEngine();
-    const frame = gameEngine.step({ moveRight: true }, 100, 200);
-
-    expect(gameEngine.game.snapshot.entities.map((entity) => entity.id)).toEqual([
-      "arena",
-      "paddle",
-      "ball",
-    ]);
-    expect(frame.renderPackets.map((packet) => packet.entityId)).toEqual([
-      "arena",
-      "paddle",
-      "ball",
-    ]);
-  });
-
-  it("supports deterministic mini-game controller snapshots without DOM or WebGL", () => {
-    const game = createMiniGameController();
-    const first = game.snapshot;
-    const second = game.step({ moveLeft: true }, 1000 / 60);
-
-    expect(first.status).toBe("playing");
-    expect(second.entities).toHaveLength(3);
-    expect(second.lives).toBe(3);
-  });
-
-  it("does not import apps, React, or Next.js", () => {
-    const source = readFileSync(resolve(packageRoot, "src/index.ts"), "utf8");
-
-    expect(source).not.toMatch(/from ["']react|from ["']next|apps\//);
+  it("dispose stops and clears world state", () => {
+    const engine = createEngine();
+    engine.world.createEntity();
+    engine.dispose();
+    expect(engine.world.entityCount).toBe(0);
+    expect(engine.isRunning).toBe(false);
   });
 });

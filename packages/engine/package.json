@@ -1,7 +1,7 @@
 {
   "name": "@webgl-engine/engine",
   "version": "0.1.0",
-  "description": "Framework-neutral engine facade that bridges scene render packets to the WebGL renderer.",
+  "description": "Phase 6 engine loop and ECS integration helpers.",
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "README.md"],
@@ -19,7 +19,7 @@
     "lint": "eslint src test --ext .ts"
   },
   "dependencies": {
-    "@webgl-engine/render-webgl": "workspace:*",
-    "@webgl-engine/scene": "workspace:*"
+    "@webgl-engine/core": "workspace:*",
+    "@webgl-engine/input": "workspace:*"
   }
 }

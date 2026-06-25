@@ -1,7 +1,7 @@
 {
   "name": "@webgl-engine/input",
   "version": "0.1.0",
-  "description": "Phase 6 deterministic keyboard and pointer input state for the JS 3D WebGL ECS engine course.",
+  "description": "Phase 6 keyboard, pointer, and frame input state helpers.",
   "type": "module",
   "sideEffects": false,
   "files": ["dist", "README.md"],
