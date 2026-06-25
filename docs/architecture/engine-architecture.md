@@ -210,7 +210,18 @@ Canvas WebGL context
 - `experimental`：允许 demo 验证，但命名或文档必须标注不稳定。
 - `internal`：不从 package root export，禁止 demo/cross-package deep import。
 
-## 7. 初始 ADR 清单
+
+## 7. Docs/API 同步协议
+
+课程文档必须跟随实际 public surface：
+
+- Lesson 00-01 已匹配当前 `@webgl-engine/render-webgl` 与 `demo-01-render-bootstrap` 实现。
+- Lesson 02-09 在对应 package/demo 合并前只作为实现验收文档；不得把尚未导出的函数、类或类型写成稳定 API。
+- 每个新 lesson 合并前必须检查：package root `exports`、demo 是否只用 public imports、验证命令是否真实存在、README/roadmap 链接是否可达。
+- 如果 demo 需要 internal helper 才能跑通，应回到 package 设计补 public/experimental contract，而不是让文档鼓励 deep import。
+- 文档中的 `public`、`experimental`、`internal` 必须与 package export 策略一致。
+
+## 8. 初始 ADR 清单
 
 后续实现前建议在 `docs/decisions/` 写轻量 ADR：
 
@@ -223,7 +234,7 @@ Canvas WebGL context
 7. Demo app 组织方式：多 app vs 单 playground 多 route。
 8. 测试策略：unit、integration、browser smoke、manual visual。
 
-## 8. 架构验收清单
+## 9. 架构验收清单
 
 - [ ] `core` 不包含 DOM/WebGL/React/Next.js。
 - [ ] `render-webgl` 不反向依赖 ECS World，不依赖 app。

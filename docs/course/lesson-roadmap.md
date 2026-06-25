@@ -30,10 +30,23 @@
 | Lesson 08 | Mini Game             | `08-mini-game`              | game state、rules、public API integration         | `feat(app): build mini game vertical slice` |
 | Lesson 09 | Hardening/Release     | `09-stress-and-regression`  | performance、browser smoke、npm release           | `chore(release): prepare engine packages`   |
 
-## 2.1 已实现课时
+## 2.1 课时文档状态
+
+已匹配当前主线实现：
 
 - [Lesson 00 — Monorepo baseline](./lesson-00-monorepo-baseline.md)
 - [Lesson 01 — WebGL render bootstrap](./lesson-01-render-bootstrap.md)
+
+后续课时文档已建立，但必须在对应实现 lane 合并后按实际 public exports、demo 名称和验证命令复核：
+
+- [Lesson 02 — Math、Transform、Camera 与 3D 第一帧](./lesson-02-transform-camera.md)
+- [Lesson 03 — ECS Core、World、Query 与系统调度](./lesson-03-ecs-core.md)
+- [Lesson 04 — 从 ECS 到 Render Packet 的边界设计](./lesson-04-ecs-render-bridge.md)
+- [Lesson 05 — Assets、Texture、Material 与资源生命周期](./lesson-05-materials-assets.md)
+- [Lesson 06 — Game Loop、时间步与输入状态](./lesson-06-loop-input.md)
+- [Lesson 07 — Devtools、Stats、Inspector 与可观察性](./lesson-07-debug-scene.md)
+- [Lesson 08 — Mini Game：用 Public API 组装完整游戏切片](./lesson-08-mini-game.md)
+- [Lesson 09 — Hardening、Performance 与 Release Candidate](./lesson-09-hardening-release.md)
 
 ## 3. Lesson 模板
 
@@ -98,6 +111,9 @@ lesson-09-release-hardening
 ```
 
 ## 6. 课程验收清单
+
+文档同步规则：Lesson 02-09 只有在对应 `packages/*` root export、`apps/*` demo 和验证命令真实存在后，才能从“实现验收文档”升级为“已实现课时”。若实现名称变化，优先修改 lesson，而不是让 demo deep import 或复制 internal helper。
+
 
 - [ ] 读者能在 Lesson 00 理解最终要做什么、怎么运行 demo、怎么验证。
 - [ ] 每个新 public concept 都有定义，并链接到首次出现的课时。
