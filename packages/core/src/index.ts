@@ -7,10 +7,14 @@ export interface ComponentType<T> {
   readonly id: symbol;
   readonly name: string;
   readonly kind: "component";
+  readonly __value?: (value: T) => T;
 }
 
-export function defineComponent<T>(name: string): ComponentType<T> {
-  return Object.freeze({ name }) as ComponentType<T>;
+export interface ResourceType<T> {
+  readonly id: symbol;
+  readonly name: string;
+  readonly kind: "resource";
+  readonly __value?: (value: T) => T;
 }
 
 export function defineResource<T>(name: string): ResourceKey<T> {
@@ -160,7 +164,8 @@ export class World {
       }));
     }
 
-    const [firstType, ...remainingTypes] = types;
+    const firstType = types[0] as ComponentType<unknown>;
+    const remainingTypes = types.slice(1);
     const firstStore = this.storeFor(firstType);
     const results: QueryResult<T>[] = [];
 
