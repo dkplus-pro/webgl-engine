@@ -1,16 +1,11 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import "./styles.css";
+import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
-  title: "Lesson 04 — ECS Render Bridge",
-  description:
-    "Phase 4 demo showing scene entities extracted to render packets through the engine public API.",
-};
+export const metadata = { title: "Lesson 04 · ECS render bridge" };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

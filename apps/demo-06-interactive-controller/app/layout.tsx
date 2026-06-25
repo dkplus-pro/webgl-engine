@@ -1,16 +1,11 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import "./styles.css";
+import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
-  title: "Lesson 06 — Interactive Controller",
-  description:
-    "Phase 6 deterministic input state and interactive controller demo for the JS 3D WebGL ECS engine course.",
-};
+export const metadata = { title: "Lesson 06 · Loop + input" };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

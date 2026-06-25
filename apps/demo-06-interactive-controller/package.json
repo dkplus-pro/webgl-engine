@@ -12,9 +12,11 @@
     "lint": "eslint app test --ext .ts,.tsx"
   },
   "dependencies": {
-    "@webgl-engine/input": "workspace:*",
     "next": "^16.2.9",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "@webgl-engine/input": "workspace:*",
+    "@webgl-engine/engine": "workspace:*",
+    "@webgl-engine/core": "workspace:*"
   }
 }

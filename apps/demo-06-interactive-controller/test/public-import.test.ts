@@ -4,38 +4,22 @@ import { describe, expect, it } from "vitest";
 
 const appRoot = process.cwd();
 const sourceRoots = [join(appRoot, "app"), join(appRoot, "test")];
-const publicPackages = ["@webgl-engine/input"];
 
 function collectSourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
     const stat = statSync(path);
-    if (stat.isDirectory()) {
-      return collectSourceFiles(path);
-    }
+    if (stat.isDirectory()) return collectSourceFiles(path);
     return /\.(tsx?|jsx?|mjs)$/.test(entry) ? [path] : [];
   });
 }
 
 describe("demo-06-interactive-controller public boundaries", () => {
-  it("uses package root exports and no deep imports across app sources", () => {
+  it("uses only @webgl-engine package root exports", () => {
     const files = sourceRoots.flatMap(collectSourceFiles);
-    const imports = files.map((file) => ({
-      file: relative(appRoot, file),
-      source: readFileSync(file, "utf8"),
-    }));
-
-    for (const packageName of publicPackages) {
-      expect(
-        imports.some(({ source }) =>
-          source.includes(`from "${packageName}"`) || source.includes(`from '${packageName}'`),
-        ),
-      ).toBe(true);
-    }
-
-    const deepImports = imports.filter(({ source }) =>
-      /from ["'](?:@webgl-engine\/input)\//.test(source),
-    );
+    const deepImports = files
+      .map((file) => ({ file: relative(appRoot, file), source: readFileSync(file, "utf8") }))
+      .filter(({ source }) => /from ["']@webgl-engine\/[^"']+\//.test(source));
 
     expect(deepImports).toEqual([]);
   });

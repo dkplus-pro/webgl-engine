@@ -7,12 +7,13 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --parallel",
-    "test": "turbo run test && pnpm run verify:course",
+    "test": "turbo run test && pnpm smoke:boundaries",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "verify:course": "node scripts/verify-course-boundaries.mjs",
     "format": "prettier --check .",
-    "format:write": "prettier --write ."
+    "format:write": "prettier --write .",
+    "smoke:boundaries": "node scripts/check-public-imports.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
