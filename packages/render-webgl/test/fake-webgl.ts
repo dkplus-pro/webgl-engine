@@ -39,6 +39,12 @@ export class FakeWebGLContext {
     readonly first: number;
     readonly count: number;
   }> = [];
+  readonly clearColorCalls: Array<{
+    readonly r: number;
+    readonly g: number;
+    readonly b: number;
+    readonly a: number;
+  }> = [];
   readonly vertexAttribPointerCalls: Array<{
     readonly index: number;
     readonly size: number;
@@ -71,8 +77,9 @@ export class FakeWebGLContext {
     this.calls.push("viewport");
   }
 
-  clearColor(): void {
+  clearColor(r: number, g: number, b: number, a: number): void {
     this.calls.push("clearColor");
+    this.clearColorCalls.push({ r, g, b, a });
   }
 
   clear(): void {

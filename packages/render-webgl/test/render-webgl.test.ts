@@ -189,6 +189,28 @@ describe("@webgl-engine/render-webgl", () => {
     expect(gl.calls.filter((call) => call === "deleteProgram")).toHaveLength(1);
   });
 
+  it("resizes using device pixel ratio and preserves configured clear colors", () => {
+    const gl = new FakeWebGLContext();
+    const renderer = createRenderer({
+      canvas: createFakeCanvas({ context: gl }),
+      clearColor: { r: 0.1, g: 0.2, b: 0.3, a: 0.4 },
+    });
+
+    expect(renderer.resizeToDisplaySize(2)).toBe(true);
+    expect(renderer.canvas.width).toBe(640);
+    expect(renderer.canvas.height).toBe(360);
+    expect(renderer.resizeToDisplaySize(2)).toBe(false);
+
+    renderer.clear();
+    renderer.setClearColor({ r: 0.7, g: 0.6, b: 0.5, a: 1 });
+    renderer.clear();
+
+    expect(gl.clearColorCalls).toEqual([
+      { r: 0.1, g: 0.2, b: 0.3, a: 0.4 },
+      { r: 0.7, g: 0.6, b: 0.5, a: 1 },
+    ]);
+  });
+
   it("rejects renderer use after dispose", () => {
     const renderer = createRenderer({
       canvas: createFakeCanvas({ context: new FakeWebGLContext() }),
@@ -197,6 +219,38 @@ describe("@webgl-engine/render-webgl", () => {
     renderer.dispose();
 
     expect(() => renderer.clear()).toThrow(/already been disposed/);
+  });
+
+  it("reports render-loop errors and disposes the bootstrap controller", () => {
+    const gl = new FakeWebGLContext();
+    const frames: FrameRequestCallback[] = [];
+    const cancelled: number[] = [];
+    globalThis.requestAnimationFrame = vi.fn(
+      (callback: FrameRequestCallback) => {
+        frames.push(callback);
+        return frames.length;
+      },
+    );
+    globalThis.cancelAnimationFrame = vi.fn((handle: number) => {
+      cancelled.push(handle);
+    });
+    const onError = vi.fn();
+
+    const controller = createRenderBootstrap({
+      canvas: createFakeCanvas({ context: gl }),
+      onError,
+    });
+    controller.renderer.dispose();
+    frames[0]?.(16);
+
+    expect(controller.status).toBe("disposed");
+    expect(controller.frameCount).toBe(0);
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: "WebGL renderer has already been disposed.",
+      }),
+    );
+    expect(cancelled).toEqual([1]);
   });
 
   it("runs the render bootstrap loop and cancels it on dispose", () => {
