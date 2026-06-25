@@ -93,5 +93,5 @@ for (const appDirName of appDirs) {
 }
 
 console.log(
-  `PASS demo smoke: public package import, visible status/frame/fallback UI, cleanup, and workspace package boundaries are present (${packageDirs.length} packages, ${appDirs.length} apps).`,
+  `PASS demo smoke: public package imports, visible status/frame/fallback UI, cleanup, and workspace package boundaries are present (${packageDirs.length} packages, ${appDirs.length} apps).`,
 );
