@@ -257,14 +257,14 @@ function submitPackets(
   }
 }
 
-function packetToTriangle(packet: RenderPacket2D): Float32Array {
+function packetToTriangle(packet: RenderPacket2D): Float32Array<ArrayBuffer> {
   const halfWidth = clamp(packet.size.x * packet.scale.x * 0.5, 0.03, 0.5);
   const halfHeight = clamp(packet.size.y * packet.scale.y * 0.5, 0.03, 0.5);
   const x = clamp(packet.position.x, -0.95, 0.95);
   const y = clamp(packet.position.y, -0.95, 0.95);
   const { r, g, b } = packet.color;
 
-  return new Float32Array<ArrayBuffer>([
+  return new Float32Array([
     x,
     y + halfHeight,
     r,
@@ -280,7 +280,7 @@ function packetToTriangle(packet: RenderPacket2D): Float32Array {
     r,
     g,
     b,
-  ]);
+  ]) as Float32Array<ArrayBuffer>;
 }
 
 function createInitialMiniGameState(): MiniGameState {
