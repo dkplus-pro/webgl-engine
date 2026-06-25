@@ -15,6 +15,18 @@
 
 > 当前文档约束：具体函数、类和类型名称必须以 `packages/math/src/index.ts` 与 `packages/render-webgl/src/index.ts` 的实际 root exports 为准。若实现尚未合并，本课只作为课程验收清单，不把未实现标识符写成稳定 API。
 
+## Public API snapshot（合并前复核）
+
+当前 math lane 暴露的 root exports 包括：
+
+- Types: `Vec3`、`Quat`、`Mat4`、`ColorRGBA`、`Transform3D`。
+- Constructors/helpers: `vec3`、`quatIdentity`、`mat4Identity`、`color`、`transform`。
+- Vector math: `addVec3`、`subVec3`、`scaleVec3`、`dotVec3`、`crossVec3`、`lengthVec3`、`normalizeVec3`。
+- Quaternion/matrix math: `quatFromAxisAngle`、`multiplyQuat`、`multiplyMat4`、`translationMat4`、`scaleMat4`、`rotationMat4`、`composeMat4`、`perspectiveMat4`、`lookAtMat4`、`transformPoint`。
+- Utility: `clamp`。
+
+Lesson 文本和 demo 代码应只引用这些 root exports，除非实现 lane 在合并前明确调整 public surface。
+
 ## 核心概念
 
 ### 坐标空间

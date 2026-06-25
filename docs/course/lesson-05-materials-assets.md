@@ -15,6 +15,16 @@
 
 > 当前文档约束：loader contract、handle 类型和 material 字段必须以实际 package root exports 为准。实现合并前，本课只规定状态机和验收行为，不虚构稳定 API 名称。
 
+## Public API snapshot（合并前复核）
+
+当前 assets lane 暴露的 root exports 包括：
+
+- Types/interfaces: `AssetState`、`AssetHandle<T>`、`AssetRecord<T>`、`AssetSnapshot`、`AssetLoader<T>`、`TextureDescriptor`、`MaterialDescriptor`。
+- Error/class/factories: `AssetError`、`AssetServer`、`createAssetServer`、`createJsonAssetLoader`、`createMaterial`。
+- `AssetServer` behavior: register loader、load、get/tryGet、release、snapshot、dispose。
+
+Docs should describe asset state as `loading | ready | error | disposed` and material descriptors as CPU-side data; renderer GPU upload remains a separate boundary.
+
 ## 核心概念
 
 ### Asset handle

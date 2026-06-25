@@ -15,6 +15,10 @@
 
 > 当前文档约束：发布说明必须以实际 package manifests、exports 和 build artifacts 为准。未实现或未稳定的 API 只能标为 experimental 或留在 course notes，不能写入稳定 reference。
 
+## Public API snapshot（合并前复核）
+
+Lesson 09 does not add a new engine API by itself. It freezes and verifies the root exports introduced by Lessons 01-08. Before marking this lesson implemented, confirm that `apps/demo-09-stress-and-regression` exists, has `test`/`build`/`lint` scripts, and records a stress or regression baseline using public APIs only.
+
 ## 核心概念
 
 ### Regression suite

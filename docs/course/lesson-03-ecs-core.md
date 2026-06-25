@@ -15,6 +15,18 @@
 
 > 当前文档约束：本课只描述 ECS 边界和验收行为；具体 API 名称必须以 `packages/core` root export 的实际实现为准。实现合并前，不把任何未导出的构造器或 helper 写成稳定 reference。
 
+## Public API snapshot（合并前复核）
+
+当前 ECS core lane 暴露的 root exports 包括：
+
+- Types: `Entity`、`ComponentType<T>`、`ResourceKey<T>`、`System`。
+- Factories: `defineComponent`、`defineResource`、`createWorld`、`createSchedule`。
+- Classes: `World`、`Schedule`。
+- `World` behavior: `createEntity`、`destroyEntity`、`entityCount`、`hasEntity`、component add/remove/get/has、`query`、resource set/get、`clear`。
+- `Schedule` behavior: `addSystem`、`run`、`listSystems`。
+
+Docs should describe deterministic map-based MVP storage, not archetype storage, unless the implementation changes.
+
 ## 核心概念
 
 ### Entity

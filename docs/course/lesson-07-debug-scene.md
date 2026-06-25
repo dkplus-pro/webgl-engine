@@ -15,6 +15,17 @@
 
 > 当前文档约束：devtools hook、stats snapshot 和 overlay props 的具体名称必须以实际 public exports 为准。实现合并前，本课只描述调试能力和边界。
 
+## Public API snapshot（合并前复核）
+
+当前 devtools lane 暴露的 root exports 包括：
+
+- Interfaces: `FrameStatsSnapshot`、`DebugOverlayState`、`DebugSceneCounts`、`DebugSnapshot`。
+- Classes/factories: `FrameStatsTracker`、`DebugOverlayController`、`createFrameStatsTracker`、`createDebugOverlayController`。
+- Helpers: `createDebugSnapshot`、`formatFrameStats`。
+- Overlay state fields: `enabled`、`showBounds`、`showWireframe`。
+
+Docs should describe devtools as pure snapshot/overlay state helpers; actual DOM overlay rendering belongs in demo/app code.
+
 ## 核心概念
 
 ### Observation, not mutation

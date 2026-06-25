@@ -15,6 +15,17 @@
 
 > 当前文档约束：游戏代码只能引用已实现 public API。若某个功能需要 deep import 才能完成，应停止并回到对应 package 补 public/experimental contract，而不是在本课文档中固化 internal 用法。
 
+## Public API snapshot（合并前复核）
+
+当前 engine mini-game lane 暴露的 root exports 包括：
+
+- Types/interfaces: `MiniGameInput`、`MiniGameSnapshot`、`MiniGameController`。
+- Factories: `createMiniGameController`、`createMiniGameEngine`。
+- Mini-game input fields: `moveLeft`、`moveRight`、`restart`。
+- Snapshot fields: `score`、`lives`、`status` (`playing | won | lost`) 和 `entities`。
+
+Docs should present the mini-game as an engine public API integration smoke, not as a full gameplay framework.
+
 ## 核心概念
 
 ### Vertical slice

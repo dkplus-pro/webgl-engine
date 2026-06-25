@@ -15,6 +15,16 @@
 
 > 当前文档约束：input source、engine loop 和 time resource 的具体名称必须以实际 public exports 为准。未合并实现前，本课只描述行为契约。
 
+## Public API snapshot（合并前复核）
+
+当前 input lane 暴露的 root exports 包括：
+
+- Types/interfaces: `InputPhase`、`PointerPosition`、`PointerSnapshot`、`InputSnapshot`、`DomInputTarget`、`DomInputBinding`。
+- Class/factories: `InputState`、`createInputState`、`createMovementVector`、`attachDomInput`。
+- `InputState` behavior: `beginFrame`、`keyDown`、`keyUp`、`blur`、pointer move/down/up、`keyPhase`、`isKeyHeld`、`snapshot`。
+
+Docs should use `pressed | held | released | idle` as the key phase vocabulary and keep DOM listener details inside adapter examples.
+
 ## 核心概念
 
 ### Delta time

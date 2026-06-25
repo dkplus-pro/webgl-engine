@@ -15,6 +15,16 @@
 
 > 当前文档约束：render packet 字段、component 名称和 engine façade 名称必须以对应 package root exports 为准。未合并实现前，本课以边界和验收为准，不发布伪 API reference。
 
+## Public API snapshot（合并前复核）
+
+当前 scene/engine lane 的 public surface 是 2D render-packet MVP，而不是完整 3D ECS extraction：
+
+- `@webgl-engine/scene` exports: `SceneEntityId`、`Vec2Like`、`ColorLike`、`Transform2DComponent`、`Sprite2DComponent`、`Camera2DComponent`、`SceneEntity`、`RenderPacket2D`、`RenderExtractionOptions`、`SceneWorld`、`createSceneWorld`、`createSpriteEntity`、`extractRenderPackets`。
+- `@webgl-engine/engine` re-exports scene helpers and adds `EngineFrame`、`EngineOptions`、`Engine`、`createEngine`。
+- Engine lifecycle methods include `upsertEntity`、`removeEntity`、`setEntities`、`tick`、`start`、`stop`、`dispose`。
+
+因此，本课合并前应把“ECS render bridge”讲成当前 MVP 的 scene-to-render-packet boundary；若后续切回 `packages/core` ECS component extraction，必须同步修改本课。
+
 ## 核心概念
 
 ### Render extraction
