@@ -46,15 +46,16 @@ const FIXED_DELTA_SECONDS = 1 / 60;
 
 export function ECSMovingEntitiesDemo() {
   const frameRef = useRef<number | undefined>(undefined);
-  const [snapshots, setSnapshots] = useState<readonly EntitySnapshot[]>([]);
+  const ecs = useMemo(() => createDemoWorld(), []);
+  const [snapshots, setSnapshots] = useState<readonly EntitySnapshot[]>(() =>
+    snapshotWorld(ecs.world),
+  );
   const [frame, setFrame] = useState(0);
-  const [status, setStatus] = useState("initializing ECS world");
-  const ecs = useMemo(createDemoWorld, []);
+  const status =
+    frame === 0 ? "ready ECS world" : "running deterministic ECS schedule";
 
   useEffect(() => {
     let disposed = false;
-    setStatus("running deterministic ECS schedule");
-    setSnapshots(snapshotWorld(ecs.world));
 
     const loop = () => {
       if (disposed) {
@@ -76,7 +77,6 @@ export function ECSMovingEntitiesDemo() {
         cancelAnimationFrame(frameRef.current);
         frameRef.current = undefined;
       }
-      setStatus("disposed ECS schedule");
     };
   }, [ecs]);
 
