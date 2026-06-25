@@ -26,7 +26,7 @@ export class Engine {
   private lastTimeMs: number | undefined;
   private handle: number | undefined;
   private readonly maxDeltaSeconds: number;
-  private readonly onTick?: (info: TickInfo) => void;
+  private readonly onTick: ((info: TickInfo) => void) | undefined;
 
   constructor(options: EngineOptions = {}) {
     this.world = options.world ?? createWorld();

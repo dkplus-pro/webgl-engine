@@ -107,6 +107,6 @@ export function spawnRenderableCube(world: World, options: { readonly position?:
   const entity = world.createEntity();
   world.addComponent(entity, TransformComponent, createTransform({ position: options.position ?? vec3() }));
   world.addComponent(entity, MeshComponent, createCubeMesh(`cube-${entity}`));
-  world.addComponent(entity, MaterialComponent, createMaterial({ color: options.color }));
+  world.addComponent(entity, MaterialComponent, createMaterial(options.color === undefined ? {} : { color: options.color }));
   return entity;
 }

@@ -1,4 +1,7 @@
-export type Entity = number & { readonly __entityBrand: unique symbol };
+export type Entity = number;
+export type ComponentType<T> = Readonly<{ name: string; readonly __component?: T }>;
+export type ResourceKey<T> = Readonly<{ name: string; readonly __resource?: T }>;
+export type System = (world: World, deltaSeconds: number) => void;
 
 export interface ComponentType<T> {
   readonly id: symbol;
@@ -6,25 +9,12 @@ export interface ComponentType<T> {
   readonly kind: "component";
 }
 
-export interface ResourceType<T> {
-  readonly id: symbol;
-  readonly name: string;
-  readonly kind: "resource";
+export function defineComponent<T>(name: string): ComponentType<T> {
+  return Object.freeze({ name }) as ComponentType<T>;
 }
 
-export type ComponentValue<T> =
-  T extends ComponentType<infer Value> ? Value : never;
-
-export type QueryComponents<T extends readonly ComponentType<unknown>[]> = {
-  readonly [Index in keyof T]: ComponentValue<T[Index]>;
-};
-
-export interface QueryResult<
-  T extends readonly ComponentType<unknown>[] =
-    readonly ComponentType<unknown>[],
-> {
-  readonly entity: Entity;
-  readonly components: QueryComponents<T>;
+export function defineResource<T>(name: string): ResourceKey<T> {
+  return Object.freeze({ name }) as ResourceKey<T>;
 }
 
 export interface SystemContext {

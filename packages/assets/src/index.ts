@@ -13,9 +13,9 @@ export interface AssetRecord<T> {
 interface MutableRecord<T> {
   id: string;
   state: AssetState;
-  promise?: Promise<T>;
-  asset?: T;
-  error?: Error;
+  promise: Promise<T> | undefined;
+  asset: T | undefined;
+  error: Error | undefined;
   refCount: number;
 }
 
@@ -32,7 +32,7 @@ export class AssetCache<T> {
       if (existing.state === "error" && existing.error) return Promise.reject(existing.error);
       if (existing.promise) return existing.promise;
     }
-    const record: MutableRecord<T> = { id, state: "loading", refCount: 1 };
+    const record: MutableRecord<T> = { id, state: "loading", promise: undefined, asset: undefined, error: undefined, refCount: 1 };
     record.promise = this.loader(id).then((asset) => {
       record.asset = asset;
       record.state = "ready";

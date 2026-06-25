@@ -82,17 +82,18 @@ export function multiplyQuat(a: Quat, b: Quat): Quat {
 }
 
 export function multiplyMat4(a: Mat4, b: Mat4): Mat4 {
+  const at = (matrix: Mat4, index: number): number => matrix[index] ?? 0;
   const out = new Array<number>(16).fill(0);
   for (let row = 0; row < 4; row += 1) {
     for (let col = 0; col < 4; col += 1) {
       out[col * 4 + row] =
-        a[0 * 4 + row] * b[col * 4 + 0] +
-        a[1 * 4 + row] * b[col * 4 + 1] +
-        a[2 * 4 + row] * b[col * 4 + 2] +
-        a[3 * 4 + row] * b[col * 4 + 3];
+        at(a, 0 * 4 + row) * at(b, col * 4 + 0) +
+        at(a, 1 * 4 + row) * at(b, col * 4 + 1) +
+        at(a, 2 * 4 + row) * at(b, col * 4 + 2) +
+        at(a, 3 * 4 + row) * at(b, col * 4 + 3);
     }
   }
-  return out as Mat4;
+  return out as unknown as Mat4;
 }
 
 export function translationMat4(v: Vec3): Mat4 {
