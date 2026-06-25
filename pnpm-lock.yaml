@@ -72,6 +72,21 @@ importers:
         specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
 
+  apps/demo-04-ecs-render-bridge:
+    dependencies:
+      '@webgl-engine/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      next:
+        specifier: ^16.2.9
+        version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react:
+        specifier: ^19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.2.7(react@19.2.7)
+
   apps/demo-05-materials-assets:
     dependencies:
       '@webgl-engine/assets':
@@ -123,13 +138,54 @@ importers:
         specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
 
+  apps/demo-08-mini-game:
+    dependencies:
+      '@webgl-engine/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      next:
+        specifier: ^16.2.9
+        version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react:
+        specifier: ^19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.2.7(react@19.2.7)
+
   packages/assets: {}
 
-  packages/devtools: {}
+  packages/core: {}
+
+  packages/devtools:
+    dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/engine:
+    dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../core
+      '@webgl-engine/input':
+        specifier: workspace:*
+        version: link:../input
 
   packages/input: {}
 
+  packages/math: {}
+
   packages/render-webgl: {}
+
+  packages/scene:
+    dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../core
+      '@webgl-engine/math':
+        specifier: workspace:*
+        version: link:../math
 
 packages:
 
