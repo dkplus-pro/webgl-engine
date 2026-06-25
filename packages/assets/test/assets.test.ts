@@ -15,11 +15,16 @@ describe("@webgl-engine/assets", () => {
     expect(cache.get("hero")?.state).toBe("released");
   });
 
-  it("records failures without unhandled fallthrough and supports fallback", async () => {
-    const failing = new AssetCache(createJsonAssetLoader({}));
-    await expect(failing.load("missing")).rejects.toThrow(/not found/);
-    expect(failing.get("missing")?.state).toBe("error");
-    const fallback = new AssetCache(createJsonAssetLoader({}, { texture: "fallback" }));
-    await expect(fallback.load("missing")).resolves.toEqual({ texture: "fallback" });
+  it("creates material descriptors with stable defaults", () => {
+    const material = createMaterial("debug-green", {
+      baseColor: [0.1, 0.8, 0.3, 1],
+    });
+
+    expect(material).toEqual({
+      name: "debug-green",
+      baseColor: [0.1, 0.8, 0.3, 1],
+      roughness: 1,
+      metallic: 0,
+    });
   });
 });

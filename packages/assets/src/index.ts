@@ -87,12 +87,42 @@ export function createJsonAssetLoader<T>(assets: Readonly<Record<string, T>>, fa
   };
 }
 
-function snapshot<T>(record: MutableRecord<T>): AssetRecord<T> {
-  return {
-    id: record.id,
+export function createMaterial(name: string, options: Omit<MaterialDescriptor, "name">): MaterialDescriptor {
+  const material: MaterialDescriptor = {
+    name,
+    baseColor: options.baseColor,
+    roughness: options.roughness ?? 1,
+    metallic: options.metallic ?? 0,
+  };
+
+  if (options.texture !== undefined) {
+    return { ...material, texture: options.texture };
+  }
+
+  return material;
+}
+
+type MutableAssetRecord<T> = {
+  handle: AssetHandle<T>;
+  state: AssetState;
+  value?: T;
+  error?: Error;
+  refCount: number;
+};
+
+function freezeRecord<T>(record: MutableAssetRecord<T>): AssetRecord<T> {
+  const frozen: AssetRecord<T> = {
+    handle: record.handle,
     state: record.state,
-    ...(record.asset === undefined ? {} : { asset: record.asset }),
-    ...(record.error === undefined ? {} : { error: record.error }),
     refCount: record.refCount,
   };
+
+  if (record.value !== undefined) {
+    return { ...frozen, value: record.value };
+  }
+  if (record.error !== undefined) {
+    return { ...frozen, error: record.error };
+  }
+
+  return frozen;
 }
