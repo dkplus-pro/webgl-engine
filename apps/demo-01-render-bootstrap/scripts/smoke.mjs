@@ -32,25 +32,72 @@ for (const requiredText of [
   }
 }
 
-const packageDirs = readdirSync(resolve(workspaceRoot, "packages"));
-const appDirs = readdirSync(resolve(workspaceRoot, "apps"));
-const unexpectedPhaseTwoDirs = [
-  "core",
-  "math",
-  "scene",
-  "assets",
-  "input",
-  "engine",
-  "devtools",
-  "demo-02-transform-camera",
-].filter((name) => packageDirs.includes(name) || appDirs.includes(name));
+const packageDirs = readdirSync(resolve(workspaceRoot, "packages"), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const appDirs = readdirSync(resolve(workspaceRoot, "apps"), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
 
-if (unexpectedPhaseTwoDirs.length > 0) {
-  throw new Error(
-    `Phase 2+ artifacts are outside this task scope: ${unexpectedPhaseTwoDirs.join(", ")}`,
+for (const packageDir of packageDirs) {
+  const packageJson = JSON.parse(
+    readFileSync(
+      resolve(workspaceRoot, "packages", packageDir, "package.json"),
+      "utf8",
+    ),
   );
+  const dependencyNames = Object.keys({
+    ...packageJson.dependencies,
+    ...packageJson.devDependencies,
+    ...packageJson.peerDependencies,
+  });
+  const forbiddenAppDeps = dependencyNames.filter(
+    (name) => name === "next" || name === "react" || name === "react-dom",
+  );
+
+  if (forbiddenAppDeps.length > 0) {
+    throw new Error(
+      `${packageJson.name} must not depend on app/runtime packages: ${forbiddenAppDeps.join(", ")}`,
+    );
+  }
+
+  if (!packageJson.exports?.["."]) {
+    throw new Error(`${packageJson.name} must expose a public package root.`);
+  }
+}
+
+for (const appDirName of appDirs) {
+  const appSource = ["app", "test", "scripts"]
+    .flatMap((sourceDir) => {
+      try {
+        return readdirSync(resolve(workspaceRoot, "apps", appDirName, sourceDir), {
+          recursive: true,
+          withFileTypes: true,
+        })
+          .filter((entry) => entry.isFile())
+          .map((entry) =>
+            readFileSync(
+              resolve(entry.parentPath, entry.name),
+              "utf8",
+            ),
+          );
+      } catch {
+        return [];
+      }
+    })
+    .join("\n");
+
+  if (/from\s+["']@webgl-engine\/[^"']+\//.test(appSource)) {
+    throw new Error(
+      `${appDirName} must import @webgl-engine packages from public roots only.`,
+    );
+  }
 }
 
 console.log(
-  "PASS demo smoke: public package import, visible status/frame/fallback UI, cleanup, and Phase 0/1 scope are present.",
+  `PASS demo smoke: public package imports, visible status/frame/fallback UI, cleanup, and workspace package boundaries are present (${packageDirs.length} packages, ${appDirs.length} apps).`,
 );
