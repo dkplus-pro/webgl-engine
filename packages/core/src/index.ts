@@ -17,8 +17,19 @@ export interface ResourceType<T> {
   readonly __value?: (value: T) => T;
 }
 
-export function defineResource<T>(name: string): ResourceKey<T> {
-  return Object.freeze({ name }) as ResourceKey<T>;
+export type ComponentValue<T> =
+  T extends ComponentType<infer Value> ? Value : never;
+
+export type QueryComponents<T extends readonly ComponentType<unknown>[]> = {
+  readonly [Index in keyof T]: ComponentValue<T[Index]>;
+};
+
+export interface QueryResult<
+  T extends readonly ComponentType<unknown>[] =
+    readonly ComponentType<unknown>[],
+> {
+  readonly entity: Entity;
+  readonly components: QueryComponents<T>;
 }
 
 export interface SystemContext {
