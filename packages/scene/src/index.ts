@@ -57,12 +57,34 @@ export function createPerspectiveCamera(partial: Partial<Camera> = {}): Camera {
   };
 }
 
-export function createMaterial(partial: Partial<Material> = {}): Material {
-  const material: Material = { color: partial.color ?? color(0.4, 0.7, 1) };
+export function createSpriteEntity(options: {
+  readonly id: SceneEntityId;
+  readonly name?: string;
+  readonly position: Vec2Like;
+  readonly size: Vec2Like;
+  readonly color: ColorLike;
+  readonly layer?: number;
+  readonly rotation?: number;
+  readonly scale?: Vec2Like;
+  readonly visible?: boolean;
+}): SceneEntity {
+  const transform: Transform2DComponent = {
+    position: options.position,
+    ...(options.rotation === undefined ? {} : { rotation: options.rotation }),
+    ...(options.scale === undefined ? {} : { scale: options.scale }),
+  };
+  const sprite: Sprite2DComponent = {
+    size: options.size,
+    color: options.color,
+    ...(options.layer === undefined ? {} : { layer: options.layer }),
+    ...(options.visible === undefined ? {} : { visible: options.visible }),
+  };
+
   return {
-    ...material,
-    ...(partial.textureId === undefined ? {} : { textureId: partial.textureId }),
-    ...(partial.wireframe === undefined ? {} : { wireframe: partial.wireframe }),
+    id: options.id,
+    ...(options.name === undefined ? {} : { name: options.name }),
+    transform,
+    sprite,
   };
 }
 
@@ -94,6 +116,52 @@ export function extractRenderPacket(world: World): RenderPacket {
     }
     return { entity, mesh, material, modelMatrix: composeMat4(entityTransform) };
   });
+}
+
+function extractEntityPacket(
+  entity: SceneEntity,
+  camera: Required<Camera2DComponent>,
+): RenderPacket2D[] {
+  if (entity.disabled || !entity.sprite || entity.sprite.visible === false) {
+    return [];
+  }
+
+  const transform = entity.transform;
+  const position = transform?.position ?? DEFAULT_POSITION;
+  const scale = transform?.scale ?? DEFAULT_SCALE;
+  const sprite = entity.sprite;
+
+  const packet: RenderPacket2D = {
+    entityId: entity.id,
+    ...(entity.name === undefined ? {} : { label: entity.name }),
+    layer: sprite.layer ?? 0,
+    position: applyCamera(position, camera),
+    rotation: transform?.rotation ?? 0,
+    scale,
+    size: sprite.size ?? DEFAULT_SIZE,
+    color: normalizeColor(sprite.color, sprite.opacity),
+  };
+
+  return [packet];
+}
+
+function resolveCamera(
+  entities: readonly SceneEntity[],
+  options: RenderExtractionOptions,
+): Required<Camera2DComponent> {
+  if (options.camera) {
+    return normalizeCamera(options.camera);
+  }
+
+  const activeCamera =
+    options.activeCameraId === undefined
+      ? entities.find((entity) => entity.camera)?.camera
+      : entities.find((entity) => entity.id === options.activeCameraId)?.camera;
+
+  return normalizeCamera(activeCamera ?? {});
+}
+
+function normalizeCamera(camera: Camera2DComponent): Required<Camera2DComponent> {
   return {
     ...(camera && cameraTransform ? { camera: {
       projectionMatrix: perspectiveMat4(camera.fovRadians, camera.aspect, camera.near, camera.far),
