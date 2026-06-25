@@ -243,3 +243,16 @@ Canvas WebGL context
 - [ ] 每个 package 有 root export 和 README/API 页面。
 - [ ] Context loss、dispose、asset error 有明确路径。
 - [ ] Next.js route unmount 后没有 RAF/listener/resource 泄漏。
+
+
+## 8. Current implementation snapshot
+
+The course implementation now includes the planned package graph through Phase 9:
+
+- `math` remains dependency-free and owns transform/camera primitives.
+- `core` remains DOM/WebGL-free and owns ECS storage plus schedules.
+- `scene` depends only on `core` and `math`; it extracts render packets but never calls WebGL.
+- `assets`, `input`, `engine`, and `devtools` expose small root APIs with tests and no app dependency.
+- `apps/demo-*` consume packages through public root exports only; `scripts/check-public-imports.mjs` enforces this boundary across the repo.
+
+Current browser smoke is still source/build oriented rather than Playwright-driven. Phase 9 records this as a hardening target while keeping automated `test`, `typecheck`, `lint`, `build`, and public-import gates green.

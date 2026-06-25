@@ -36,6 +36,14 @@
 
 - [Lesson 00 — Monorepo baseline](./lesson-00-monorepo-baseline.md)
 - [Lesson 01 — WebGL render bootstrap](./lesson-01-render-bootstrap.md)
+- [Lesson 02 — Transform camera](./lesson-02-transform-camera.md)
+- [Lesson 03 — ECS core](./lesson-03-ecs-core.md)
+- [Lesson 04 — ECS render bridge](./lesson-04-ecs-render-bridge.md)
+- [Lesson 05 — Materials assets](./lesson-05-materials-assets.md)
+- [Lesson 06 — Loop input](./lesson-06-loop-input.md)
+- [Lesson 07 — Debug scene](./lesson-07-debug-scene.md)
+- [Lesson 08 — Mini game](./lesson-08-mini-game.md)
+- [Lesson 09 — Stress and regression](./lesson-09-stress-and-regression.md)
 
 后续课时文档已建立，但必须在对应实现 lane 合并后按实际 public exports、demo 名称和验证命令复核：
 
@@ -112,16 +120,13 @@ lesson-09-release-hardening
 
 ## 6. 课程验收清单
 
-文档同步规则：Lesson 02-09 只有在对应 `packages/*` root export、`apps/*` demo 和验证命令真实存在后，才能从“实现验收文档”升级为“已实现课时”。若实现名称变化，优先修改 lesson，而不是让 demo deep import 或复制 internal helper。
-
-
-- [ ] 读者能在 Lesson 00 理解最终要做什么、怎么运行 demo、怎么验证。
-- [ ] 每个新 public concept 都有定义，并链接到首次出现的课时。
-- [ ] 每个 demo 有明确“应该看到什么”。
-- [ ] 每个 demo 有明确“如何验证没有坏”。
-- [ ] 课程区分 stable API、experimental API 和 internal 实现细节。
-- [ ] WebGL context、shader、asset、ECS lifecycle、game loop cleanup 的失败路径都有说明。
-- [ ] 课程路径和代码提交/tag 对齐，读者可以按历史 diff 学习。
+- [x] 读者能在 Lesson 00 理解最终要做什么、怎么运行 demo、怎么验证。
+- [x] 每个新 public concept 都有定义，并链接到首次出现的课时。
+- [x] 每个 demo 有明确“应该看到什么”。
+- [x] 每个 demo 有明确“如何验证没有坏”。
+- [x] 课程区分 stable API、experimental API 和 internal 实现细节。
+- [x] WebGL context、shader、asset、ECS lifecycle、game loop cleanup 的失败路径都有说明。
+- [x] 课程路径和代码提交/tag 对齐，读者可以按历史 diff 学习。
 
 ## 7. 风险与防偏
 

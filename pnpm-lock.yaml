@@ -72,11 +72,47 @@ importers:
         specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
 
+  apps/demo-02-transform-camera:
+    dependencies:
+      '@webgl-engine/math':
+        specifier: workspace:*
+        version: link:../../packages/math
+      next:
+        specifier: ^16.2.9
+        version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react:
+        specifier: ^19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.2.7(react@19.2.7)
+
+  apps/demo-03-ecs-moving-entities:
+    dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      next:
+        specifier: ^16.2.9
+        version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react:
+        specifier: ^19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.2.7(react@19.2.7)
+
   apps/demo-04-ecs-render-bridge:
     dependencies:
-      '@webgl-engine/engine':
+      '@webgl-engine/core':
         specifier: workspace:*
-        version: link:../../packages/engine
+        version: link:../../packages/core
+      '@webgl-engine/math':
+        specifier: workspace:*
+        version: link:../../packages/math
+      '@webgl-engine/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
       next:
         specifier: ^16.2.9
         version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -92,6 +128,15 @@ importers:
       '@webgl-engine/assets':
         specifier: workspace:*
         version: link:../../packages/assets
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@webgl-engine/math':
+        specifier: workspace:*
+        version: link:../../packages/math
+      '@webgl-engine/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
       next:
         specifier: ^16.2.9
         version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -104,6 +149,12 @@ importers:
 
   apps/demo-06-interactive-controller:
     dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@webgl-engine/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@webgl-engine/input':
         specifier: workspace:*
         version: link:../../packages/input
@@ -119,15 +170,12 @@ importers:
 
   apps/demo-07-debug-scene:
     dependencies:
-      '@webgl-engine/assets':
+      '@webgl-engine/core':
         specifier: workspace:*
-        version: link:../../packages/assets
+        version: link:../../packages/core
       '@webgl-engine/devtools':
         specifier: workspace:*
         version: link:../../packages/devtools
-      '@webgl-engine/input':
-        specifier: workspace:*
-        version: link:../../packages/input
       next:
         specifier: ^16.2.9
         version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -140,9 +188,45 @@ importers:
 
   apps/demo-08-mini-game:
     dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@webgl-engine/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@webgl-engine/input':
+        specifier: workspace:*
+        version: link:../../packages/input
+      '@webgl-engine/math':
+        specifier: workspace:*
+        version: link:../../packages/math
+      '@webgl-engine/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
+      next:
+        specifier: ^16.2.9
+        version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react:
+        specifier: ^19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: ^19.2.7
+        version: 19.2.7(react@19.2.7)
+
+  apps/demo-09-stress-and-regression:
+    dependencies:
+      '@webgl-engine/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@webgl-engine/devtools':
+        specifier: workspace:*
+        version: link:../../packages/devtools
+      '@webgl-engine/math':
+        specifier: workspace:*
+        version: link:../../packages/math
+      '@webgl-engine/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
       next:
         specifier: ^16.2.9
         version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)

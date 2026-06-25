@@ -1,89 +1,62 @@
-# Lesson 04 — 从 ECS 到 Render Packet 的边界设计
+# Lesson 04 — ECS 驱动渲染桥接
 
 ## 学习目标
 
-- 把 ECS 场景状态转换成 renderer 可消费的 render packet / draw command。
-- 让 `scene` 表达 Transform、Camera、Mesh、Material 等语义，但不直接调用 WebGL。
-- 让 `render-webgl` 只消费渲染数据，不查询 ECS World。
-- 通过 `engine` façade 串联 world、scene extraction、renderer 和 lifecycle cleanup。
+- 把 Phase 4 的引擎能力落到可发布 package、可运行 demo、自动验证和课程说明四类证据上。
+- 保持 demo 只消费 `@webgl-engine/*` public root export，不使用 deep import。
+- 保持 packages framework-neutral：不依赖 React、Next.js 或 apps。
 
 ## 本课交付
 
-- Engine modules: `packages/scene`、`packages/engine`，并与 `packages/core`、`packages/math`、`packages/render-webgl` 对齐 public contracts。
-- Demo: `apps/demo-04-ecs-render-bridge`。
-- Validation: scene extraction 测试、engine lifecycle 测试、demo public-import 测试、Next build、全仓库 typecheck/lint。
-
-> 当前文档约束：render packet 字段、component 名称和 engine façade 名称必须以对应 package root exports 为准。未合并实现前，本课以边界和验收为准，不发布伪 API reference。
-
-## Public API snapshot（合并前复核）
-
-当前 scene/engine lane 的 public surface 是 2D render-packet MVP，而不是完整 3D ECS extraction：
-
-- `@webgl-engine/scene` exports: `SceneEntityId`、`Vec2Like`、`ColorLike`、`Transform2DComponent`、`Sprite2DComponent`、`Camera2DComponent`、`SceneEntity`、`RenderPacket2D`、`RenderExtractionOptions`、`SceneWorld`、`createSceneWorld`、`createSpriteEntity`、`extractRenderPackets`。
-- `@webgl-engine/engine` re-exports scene helpers and adds `EngineFrame`、`EngineOptions`、`Engine`、`createEngine`。
-- Engine lifecycle methods include `upsertEntity`、`removeEntity`、`setEntities`、`tick`、`start`、`stop`、`dispose`。
-
-因此，本课合并前应把“ECS render bridge”讲成当前 MVP 的 scene-to-render-packet boundary；若后续切回 `packages/core` ECS component extraction，必须同步修改本课。
+- Engine module: `packages/scene`
+- Demo: `apps/demo-04-ecs-render-bridge`
+- Validation: package unit tests、demo public-import test、demo smoke script，以及根目录 `pnpm test/typecheck/lint/build`。
 
 ## 核心概念
 
-### Render extraction
-
-Render extraction 是 ECS 与 renderer 的防腐层。它读取 scene/ECS 数据，输出 renderer 所需的纯数据包，让 renderer 不知道 entity、query 或 schedule。
-
-### Package 边界
-
-- `scene` 可以依赖 `core` 和 `math`。
-- `scene` 不调用 `WebGLRenderingContext`。
-- `render-webgl` 不依赖 `core`。
-- demo 只使用 package root exports。
-
-### Engine lifecycle
-
-Engine 组合 world、schedule、scene extraction、renderer 和 loop。`dispose` 必须清理 renderer、loop、world resource 和 browser listener。
+Transform/Camera/Mesh/Material 组件、render packet extraction、scene 与 renderer 解耦
 
 ## 实现步骤
 
-1. 创建 `packages/scene`，定义场景组件和 extraction 输出。
-2. 创建 `packages/engine`，提供小而稳定的组合入口。
-3. 给 extraction 写测试：有 Transform/Mesh/Material 的实体会输出 draw data；销毁实体不会输出。
-4. 给 engine lifecycle 写测试：start/tick/stop/dispose 不重复 loop，不泄漏 renderer。
-5. 创建 `demo-04-ecs-render-bridge`，用 public API 创建实体并渲染。
+1. 先在 package 的 `src/index.ts` 定义最小 public API。
+2. 用 Vitest 覆盖 deterministic 行为和失败路径。
+3. 在 demo 中通过 workspace dependency 从 package root import。
+4. 用 smoke script 检查页面源、边界和关键 UI 文案。
+5. 将 lesson 与 roadmap 同步，确保读者能从代码回到课程。
 
 ## Demo 验收
 
 运行：
 
 ```bash
-pnpm --filter demo-04-ecs-render-bridge dev
+pnpm --filter apps/demo-04-ecs-render-bridge test
+pnpm --filter apps/demo-04-ecs-render-bridge build
 ```
 
-浏览器应展示由 ECS component 驱动的 3D 对象。demo 代码中不应出现 `@webgl-engine/*/src` deep import，也不应手写绕过 ECS 的 renderer internal draw call。
+页面应展示本课能力的核心状态卡片，并且没有 package deep import。
 
 ## 自动验证
 
+本课随全仓验证一起运行：
+
 ```bash
-pnpm --filter @webgl-engine/scene test
-pnpm --filter @webgl-engine/engine test
-pnpm --filter demo-04-ecs-render-bridge test
-pnpm --filter demo-04-ecs-render-bridge build
-pnpm build
-pnpm typecheck
 pnpm test
+pnpm typecheck
 pnpm lint
+pnpm build
 ```
 
 ## 常见错误
 
-- scene 直接持有 WebGL buffer 或 texture，破坏 renderer 后端替换能力。
-- render packet 混入 entity id，renderer 被迫理解 ECS。
-- engine re-export 所有内部模块，导致 public surface 过宽。
-- dispose 只停 RAF，不释放 renderer/input/assets。
+- 在 app 中 deep import `@webgl-engine/<pkg>/src/...`。
+- 让 package 依赖 DOM/React/Next.js，导致 Node 单元测试或发布包不可用。
+- demo 只做视觉展示，没有 deterministic smoke 或 unit test。
 
 ## 延伸练习
 
-添加一个 debug-only render packet dump，用于 Lesson 07 inspector，但不要让生产 renderer 依赖 debugtools。
+- 将当前 demo 的静态状态替换为 browser runtime smoke。
+- 增加性能 baseline 或更多失败路径测试。
 
 ## 本课提交
 
-`feat(scene): render ecs entities`
+建议标签：`lesson-04-ecs-render-bridge`。

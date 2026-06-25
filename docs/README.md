@@ -2,13 +2,18 @@
 
 本仓库从零实现一个 JavaScript/TypeScript 3D 游戏引擎：底层使用 WebGL，架构逐步演进到 ECS（Entity Component System），工程采用 pnpm workspace + Turborepo monorepo。
 
-当前主线基线已完成 Phase 0 + Phase 1；Phase 2-9 由并行实现 lane 推进，课程文档必须在合并时与实际 package root exports 和 demo 名称同步：
+当前课程已经从 Phase 0/1 基线扩展到 Phase 9 release-hardening vertical slice：
 
-- 根目录 workspace、Turbo、TypeScript、ESLint、Vitest、Rollup 工具链。
-- `packages/render-webgl` 可发布 package 形态，输出 ESM 与 `.d.ts`。
-- `apps/demo-01-render-bootstrap` Next.js demo，通过 public package export 绘制第一帧三角形。
-- `docs/course/lesson-00-monorepo-baseline.md` 与 `docs/course/lesson-01-render-bootstrap.md` 已匹配当前实现。
-- `docs/course/lesson-02-transform-camera.md` 到 `docs/course/lesson-09-hardening-release.md` 提供后续课时的实现验收文档；在对应 package/demo 合并后，必须按实际 public API 和验证命令复核。
+- `packages/render-webgl`：WebGL context、shader、buffer、triangle bootstrap。
+- `packages/math`：Vec3、Quat、Mat4、Transform、Camera projection/view math。
+- `packages/core`：ECS World、Entity、Component、Resource、Schedule。
+- `packages/scene`：Transform/Camera/Mesh/Material 组件与 renderer-agnostic render packet。
+- `packages/assets`：async asset cache、fallback、release/dispose lifecycle。
+- `packages/input`：keyboard/pointer pressed/released/held state。
+- `packages/engine`：clamped game loop、tick、dispose façade。
+- `packages/devtools`：debug snapshot 与 overlay state helpers。
+- `apps/demo-01-render-bootstrap` 到 `apps/demo-09-stress-and-regression`：每课一个 public-export-only demo。
+- `docs/course/lesson-00-*.md` 到 `docs/course/lesson-09-*.md`：课程说明与验收路径。
 
 ## 常用命令
 
@@ -18,7 +23,8 @@ pnpm build
 pnpm typecheck
 pnpm test
 pnpm lint
-pnpm --filter demo-01-render-bootstrap dev
+pnpm smoke:boundaries
+pnpm --filter demo-09-stress-and-regression dev
 ```
 
 后续 demo 合并后，使用对应 `pnpm --filter demo-0N-* dev/test/build` 命令验收；不要在文档中引用尚未从 package root export 的内部 API。
@@ -39,20 +45,18 @@ pnpm --filter demo-01-render-bootstrap dev
 - [课程课时路线图](./course/lesson-roadmap.md)
 - [Lesson 00：Monorepo 与工程基线](./course/lesson-00-monorepo-baseline.md)
 - [Lesson 01：WebGL 渲染启动](./course/lesson-01-render-bootstrap.md)
-- [Lesson 02：Math、Transform、Camera 与 3D 第一帧](./course/lesson-02-transform-camera.md)
-- [Lesson 03：ECS Core、World、Query 与系统调度](./course/lesson-03-ecs-core.md)
-- [Lesson 04：从 ECS 到 Render Packet 的边界设计](./course/lesson-04-ecs-render-bridge.md)
-- [Lesson 05：Assets、Texture、Material 与资源生命周期](./course/lesson-05-materials-assets.md)
-- [Lesson 06：Game Loop、时间步与输入状态](./course/lesson-06-loop-input.md)
-- [Lesson 07：Devtools、Stats、Inspector 与可观察性](./course/lesson-07-debug-scene.md)
-- [Lesson 08：Mini Game：用 Public API 组装完整游戏切片](./course/lesson-08-mini-game.md)
-- [Lesson 09：Hardening、Performance 与 Release Candidate](./course/lesson-09-hardening-release.md)
+- [Lesson 02：Transform、Camera 与 Mesh 基础](./course/lesson-02-transform-camera.md)
+- [Lesson 03：ECS Core 与系统调度](./course/lesson-03-ecs-core.md)
+- [Lesson 04：ECS 驱动渲染桥接](./course/lesson-04-ecs-render-bridge.md)
+- [Lesson 05：Material、Texture 与 Asset Loading](./course/lesson-05-materials-assets.md)
+- [Lesson 06：Game Loop、Time 与 Input](./course/lesson-06-loop-input.md)
+- [Lesson 07：Debug Tools 与 Scene Composition](./course/lesson-07-debug-scene.md)
+- [Lesson 08：Mini Game Vertical Slice](./course/lesson-08-mini-game.md)
+- [Lesson 09：Hardening、Performance 与 Release Candidate](./course/lesson-09-stress-and-regression.md)
 
 ## 推荐阅读顺序
 
 1. 先看 `project-plan.md` 了解阶段、demo 和验收规则。
 2. 再看 `architecture/engine-architecture.md` 了解 monorepo、包职责和 API 边界。
-3. 阅读 Lesson 00，理解 workspace 与验证命令。
-4. 阅读 Lesson 01，运行第一个 WebGL demo。
-5. 回到 `course/lesson-roadmap.md`，把后续模块映射到课程课时与提交节奏。
-6. 阅读 Lesson 02-09 时，先确认对应 package/demo 已合并；若还在实现中，把 lesson 当作验收清单，而不是稳定 API reference。
+3. 按 Lesson 00 → Lesson 09 运行每个 demo 的 `test` 与 `build`。
+4. 使用 `pnpm smoke:boundaries` 验证 demo 和 package 没有 deep import 破坏 public API fence。
