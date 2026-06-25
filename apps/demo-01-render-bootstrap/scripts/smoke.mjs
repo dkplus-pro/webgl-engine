@@ -3,11 +3,16 @@ import { resolve } from "node:path";
 
 const appDir = process.cwd();
 const page = readFileSync(resolve(appDir, "app/page.tsx"), "utf8");
-const component = readFileSync(resolve(appDir, "app/render-bootstrap-demo.tsx"), "utf8");
+const component = readFileSync(
+  resolve(appDir, "app/render-bootstrap-demo.tsx"),
+  "utf8",
+);
 const source = `${page}\n${component}`;
 
 if (!source.includes('from "@webgl-engine/render-webgl"')) {
-  throw new Error("Demo must import render-webgl from the public package root.");
+  throw new Error(
+    "Demo must import render-webgl from the public package root.",
+  );
 }
 
 if (/from\s+["']@webgl-engine\/render-webgl\//.test(source)) {

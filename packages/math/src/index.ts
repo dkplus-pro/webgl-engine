@@ -1,10 +1,22 @@
 export type Vec3 = readonly [number, number, number];
 export type Quat = readonly [number, number, number, number];
 export type Mat4 = readonly [
-  number, number, number, number,
-  number, number, number, number,
-  number, number, number, number,
-  number, number, number, number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
 ];
 
 export interface ColorRGBA {
@@ -22,8 +34,15 @@ export interface Transform3D {
 
 export const vec3 = (x = 0, y = 0, z = 0): Vec3 => [x, y, z];
 export const quatIdentity = (): Quat => [0, 0, 0, 1];
-export const mat4Identity = (): Mat4 => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-export const color = (r: number, g: number, b: number, a = 1): ColorRGBA => ({ r, g, b, a });
+export const mat4Identity = (): Mat4 => [
+  1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
+];
+export const color = (r: number, g: number, b: number, a = 1): ColorRGBA => ({
+  r,
+  g,
+  b,
+  a,
+});
 export const transform = (partial: Partial<Transform3D> = {}): Transform3D => ({
   position: partial.position ?? vec3(),
   rotation: partial.rotation ?? quatIdentity(),
@@ -67,7 +86,12 @@ export function quatFromAxisAngle(axis: Vec3, radians: number): Quat {
   const normalized = normalizeVec3(axis);
   const half = radians / 2;
   const s = Math.sin(half);
-  return [normalized[0] * s, normalized[1] * s, normalized[2] * s, Math.cos(half)];
+  return [
+    normalized[0] * s,
+    normalized[1] * s,
+    normalized[2] * s,
+    Math.cos(half),
+  ];
 }
 
 export function multiplyQuat(a: Quat, b: Quat): Quat {
@@ -119,35 +143,88 @@ export function rotationMat4(q: Quat): Mat4 {
   const wy = w * y2;
   const wz = w * z2;
   return [
-    1 - (yy + zz), xy + wz, xz - wy, 0,
-    xy - wz, 1 - (xx + zz), yz + wx, 0,
-    xz + wy, yz - wx, 1 - (xx + yy), 0,
-    0, 0, 0, 1,
+    1 - (yy + zz),
+    xy + wz,
+    xz - wy,
+    0,
+    xy - wz,
+    1 - (xx + zz),
+    yz + wx,
+    0,
+    xz + wy,
+    yz - wx,
+    1 - (xx + yy),
+    0,
+    0,
+    0,
+    0,
+    1,
   ];
 }
 
 export function composeMat4(t: Transform3D): Mat4 {
-  return multiplyMat4(translationMat4(t.position), multiplyMat4(rotationMat4(t.rotation), scaleMat4(t.scale)));
+  return multiplyMat4(
+    translationMat4(t.position),
+    multiplyMat4(rotationMat4(t.rotation), scaleMat4(t.scale)),
+  );
 }
 
-export function perspectiveMat4(fovyRadians: number, aspect: number, near: number, far: number): Mat4 {
+export function perspectiveMat4(
+  fovyRadians: number,
+  aspect: number,
+  near: number,
+  far: number,
+): Mat4 {
   if (aspect <= 0 || near <= 0 || far <= near) {
     throw new Error("Invalid perspective camera parameters.");
   }
   const f = 1 / Math.tan(fovyRadians / 2);
   const nf = 1 / (near - far);
-  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+  return [
+    f / aspect,
+    0,
+    0,
+    0,
+    0,
+    f,
+    0,
+    0,
+    0,
+    0,
+    (far + near) * nf,
+    -1,
+    0,
+    0,
+    2 * far * near * nf,
+    0,
+  ];
 }
 
-export function lookAtMat4(eye: Vec3, target: Vec3, up: Vec3 = vec3(0, 1, 0)): Mat4 {
+export function lookAtMat4(
+  eye: Vec3,
+  target: Vec3,
+  up: Vec3 = vec3(0, 1, 0),
+): Mat4 {
   const z = normalizeVec3(subVec3(eye, target));
   const x = normalizeVec3(crossVec3(up, z));
   const y = crossVec3(z, x);
   return [
-    x[0], y[0], z[0], 0,
-    x[1], y[1], z[1], 0,
-    x[2], y[2], z[2], 0,
-    -dotVec3(x, eye), -dotVec3(y, eye), -dotVec3(z, eye), 1,
+    x[0],
+    y[0],
+    z[0],
+    0,
+    x[1],
+    y[1],
+    z[1],
+    0,
+    x[2],
+    y[2],
+    z[2],
+    0,
+    -dotVec3(x, eye),
+    -dotVec3(y, eye),
+    -dotVec3(z, eye),
+    1,
   ];
 }
 

@@ -1,7 +1,4 @@
 export type Entity = number;
-export type ComponentType<T> = Readonly<{ name: string; readonly __component?: T }>;
-export type ResourceKey<T> = Readonly<{ name: string; readonly __resource?: T }>;
-export type System = (world: World, deltaSeconds: number) => void;
 
 export interface ComponentType<T> {
   readonly id: symbol;
