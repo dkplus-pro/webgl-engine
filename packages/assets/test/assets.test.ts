@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { AssetCache, createJsonAssetLoader } from "../src/index";
+import {
+  AssetCache,
+  createJsonAssetLoader,
+  createMaterial,
+} from "../src/index";
 
 describe("@webgl-engine/assets", () => {
   it("caches hits, tracks references, and disposes when released", async () => {

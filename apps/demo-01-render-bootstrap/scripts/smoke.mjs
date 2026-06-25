@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 
 const appDir = process.cwd();
 const workspaceRoot = resolve(appDir, "../..");
+const packageDirs = readdirSync(resolve(workspaceRoot, "packages"));
+const appDirs = readdirSync(resolve(workspaceRoot, "apps"));
 const page = readFileSync(resolve(appDir, "app/page.tsx"), "utf8");
 const component = readFileSync(
   resolve(appDir, "app/render-bootstrap-demo.tsx"),
@@ -33,5 +35,5 @@ for (const requiredText of [
 }
 
 console.log(
-  `PASS demo smoke: public package import, visible status/frame/fallback UI, cleanup, and workspace package boundaries are present (${packageDirs.length} packages, ${appDirs.length} apps).`,
+  `PASS demo smoke: public package import, visible status/frame/fallback UI, cleanup,.`,
 );

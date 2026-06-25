@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createSchedule, createWorld, defineComponent } from "@webgl-engine/core";
+import {
+  createSchedule,
+  createWorld,
+  defineComponent,
+  type SystemContext,
+} from "@webgl-engine/core";
 import { createEngine } from "../src/index";
 
 const Position = defineComponent<{ x: number }>("Position");
@@ -9,10 +14,13 @@ describe("@webgl-engine/engine", () => {
     const world = createWorld();
     const entity = world.createEntity();
     world.addComponent(entity, Position, { x: 0 });
-    const schedule = createSchedule().addSystem("move", (w, dt) => {
-      const pos = w.getComponent(entity, Position);
-      if (pos) pos.x += dt;
-    });
+    const schedule = createSchedule().addSystem(
+      "move",
+      ({ world: currentWorld, deltaTime }: SystemContext) => {
+        const pos = currentWorld.getComponent(entity, Position);
+        if (pos) pos.x += deltaTime;
+      },
+    );
     const engine = createEngine({ world, schedule, maxDeltaSeconds: 0.1 });
     engine.input.keyDown("ArrowRight");
     const tick = engine.tick(1);

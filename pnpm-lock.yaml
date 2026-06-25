@@ -255,6 +255,9 @@ importers:
       '@webgl-engine/input':
         specifier: workspace:*
         version: link:../input
+      '@webgl-engine/scene':
+        specifier: workspace:*
+        version: link:../scene
 
   packages/input: {}
 

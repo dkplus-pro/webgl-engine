@@ -1,7 +1,14 @@
 import type { Entity, World } from "@webgl-engine/core";
 import { defineComponent } from "@webgl-engine/core";
 import type { ColorRGBA, Mat4, Transform3D, Vec3 } from "@webgl-engine/math";
-import { color, composeMat4, lookAtMat4, perspectiveMat4, transform, vec3 } from "@webgl-engine/math";
+import {
+  color,
+  composeMat4,
+  lookAtMat4,
+  perspectiveMat4,
+  transform,
+  vec3,
+} from "@webgl-engine/math";
 
 export interface Camera {
   readonly fovRadians: number;
@@ -38,12 +45,15 @@ export interface RenderPacket {
   readonly commands: readonly RenderCommand[];
 }
 
-export const TransformComponent = defineComponent<Transform3D>("scene.Transform");
+export const TransformComponent =
+  defineComponent<Transform3D>("scene.Transform");
 export const CameraComponent = defineComponent<Camera>("scene.Camera");
 export const MeshComponent = defineComponent<Mesh>("scene.Mesh");
 export const MaterialComponent = defineComponent<Material>("scene.Material");
 
-export function createTransform(partial: Partial<Transform3D> = {}): Transform3D {
+export function createTransform(
+  partial: Partial<Transform3D> = {},
+): Transform3D {
   return transform(partial);
 }
 
@@ -57,34 +67,21 @@ export function createPerspectiveCamera(partial: Partial<Camera> = {}): Camera {
   };
 }
 
-export function createSpriteEntity(options: {
-  readonly id: SceneEntityId;
-  readonly name?: string;
-  readonly position: Vec2Like;
-  readonly size: Vec2Like;
-  readonly color: ColorLike;
-  readonly layer?: number;
-  readonly rotation?: number;
-  readonly scale?: Vec2Like;
-  readonly visible?: boolean;
-}): SceneEntity {
-  const transform: Transform2DComponent = {
-    position: options.position,
-    ...(options.rotation === undefined ? {} : { rotation: options.rotation }),
-    ...(options.scale === undefined ? {} : { scale: options.scale }),
-  };
-  const sprite: Sprite2DComponent = {
-    size: options.size,
-    color: options.color,
-    ...(options.layer === undefined ? {} : { layer: options.layer }),
-    ...(options.visible === undefined ? {} : { visible: options.visible }),
-  };
-
+export function createMaterial(
+  options: {
+    readonly color?: ColorRGBA;
+    readonly textureId?: string;
+    readonly wireframe?: boolean;
+  } = {},
+): Material {
   return {
-    id: options.id,
-    ...(options.name === undefined ? {} : { name: options.name }),
-    transform,
-    sprite,
+    color: options.color ?? color(0.2, 0.72, 0.95, 1),
+    ...(options.textureId === undefined
+      ? {}
+      : { textureId: options.textureId }),
+    ...(options.wireframe === undefined
+      ? {}
+      : { wireframe: options.wireframe }),
   };
 }
 
@@ -92,89 +89,78 @@ export function createCubeMesh(id = "cube"): Mesh {
   return {
     id,
     vertices: [
-      -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1,
-      -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1,
+      -1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1,
+      -1, 1, 1,
     ],
-    indices: [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 3, 2, 6, 3, 6, 7, 1, 5, 6, 1, 6, 2, 0, 3, 7, 0, 7, 4],
+    indices: [
+      0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 3, 2, 6, 3, 6, 7, 1,
+      5, 6, 1, 6, 2, 0, 3, 7, 0, 7, 4,
+    ],
   };
 }
 
 export function createQuadMesh(id = "quad"): Mesh {
-  return { id, vertices: [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], indices: [0, 1, 2, 0, 2, 3] };
+  return {
+    id,
+    vertices: [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0],
+    indices: [0, 1, 2, 0, 2, 3],
+  };
 }
 
 export function extractRenderPacket(world: World): RenderPacket {
-  const cameraEntity = world.query([TransformComponent, CameraComponent])[0];
-  const cameraTransform = cameraEntity ? world.getComponent(cameraEntity, TransformComponent) : undefined;
-  const camera = cameraEntity ? world.getComponent(cameraEntity, CameraComponent) : undefined;
-  const commands = world.query([TransformComponent, MeshComponent, MaterialComponent]).map((entity) => {
-    const entityTransform = world.getComponent(entity, TransformComponent);
-    const mesh = world.getComponent(entity, MeshComponent);
-    const material = world.getComponent(entity, MaterialComponent);
-    if (!entityTransform || !mesh || !material) {
-      throw new Error(`Entity ${entity} lost render components during extraction.`);
-    }
-    return { entity, mesh, material, modelMatrix: composeMat4(entityTransform) };
-  });
-}
+  const cameraResult = world.query(TransformComponent, CameraComponent)[0];
+  const cameraPayload = cameraResult
+    ? createCameraPayload(
+        cameraResult.components[0],
+        cameraResult.components[1],
+      )
+    : undefined;
 
-function extractEntityPacket(
-  entity: SceneEntity,
-  camera: Required<Camera2DComponent>,
-): RenderPacket2D[] {
-  if (entity.disabled || !entity.sprite || entity.sprite.visible === false) {
-    return [];
-  }
+  const commands = world
+    .query(TransformComponent, MeshComponent, MaterialComponent)
+    .map(({ entity, components }) => ({
+      entity,
+      mesh: components[1],
+      material: components[2],
+      modelMatrix: composeMat4(components[0]),
+    }));
 
-  const transform = entity.transform;
-  const position = transform?.position ?? DEFAULT_POSITION;
-  const scale = transform?.scale ?? DEFAULT_SCALE;
-  const sprite = entity.sprite;
-
-  const packet: RenderPacket2D = {
-    entityId: entity.id,
-    ...(entity.name === undefined ? {} : { label: entity.name }),
-    layer: sprite.layer ?? 0,
-    position: applyCamera(position, camera),
-    rotation: transform?.rotation ?? 0,
-    scale,
-    size: sprite.size ?? DEFAULT_SIZE,
-    color: normalizeColor(sprite.color, sprite.opacity),
-  };
-
-  return [packet];
-}
-
-function resolveCamera(
-  entities: readonly SceneEntity[],
-  options: RenderExtractionOptions,
-): Required<Camera2DComponent> {
-  if (options.camera) {
-    return normalizeCamera(options.camera);
-  }
-
-  const activeCamera =
-    options.activeCameraId === undefined
-      ? entities.find((entity) => entity.camera)?.camera
-      : entities.find((entity) => entity.id === options.activeCameraId)?.camera;
-
-  return normalizeCamera(activeCamera ?? {});
-}
-
-function normalizeCamera(camera: Camera2DComponent): Required<Camera2DComponent> {
   return {
-    ...(camera && cameraTransform ? { camera: {
-      projectionMatrix: perspectiveMat4(camera.fovRadians, camera.aspect, camera.near, camera.far),
-      viewMatrix: lookAtMat4(cameraTransform.position, camera.target),
-    } } : {}),
+    ...(cameraPayload === undefined ? {} : { camera: cameraPayload }),
     commands,
   };
 }
 
-export function spawnRenderableCube(world: World, options: { readonly position?: Vec3; readonly color?: ColorRGBA } = {}): Entity {
+export function spawnRenderableCube(
+  world: World,
+  options: { readonly position?: Vec3; readonly color?: ColorRGBA } = {},
+): Entity {
   const entity = world.createEntity();
-  world.addComponent(entity, TransformComponent, createTransform({ position: options.position ?? vec3() }));
+  world.addComponent(
+    entity,
+    TransformComponent,
+    createTransform({ position: options.position ?? vec3() }),
+  );
   world.addComponent(entity, MeshComponent, createCubeMesh(`cube-${entity}`));
-  world.addComponent(entity, MaterialComponent, createMaterial(options.color === undefined ? {} : { color: options.color }));
+  world.addComponent(
+    entity,
+    MaterialComponent,
+    createMaterial(options.color === undefined ? {} : { color: options.color }),
+  );
   return entity;
+}
+
+function createCameraPayload(
+  transform3d: Transform3D,
+  camera: Camera,
+): NonNullable<RenderPacket["camera"]> {
+  return {
+    projectionMatrix: perspectiveMat4(
+      camera.fovRadians,
+      camera.aspect,
+      camera.near,
+      camera.far,
+    ),
+    viewMatrix: lookAtMat4(transform3d.position, camera.target),
+  };
 }

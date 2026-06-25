@@ -24,23 +24,3 @@ describe("@webgl-engine/input", () => {
     expect(input.pointer()).toEqual({ x: 10, y: 20, down: false });
   });
 });
-
-class FakeTarget implements DomInputTarget {
-  private readonly listeners = new Map<string, Set<EventListener>>();
-
-  addEventListener(type: string, listener: EventListener): void {
-    const listeners = this.listeners.get(type) ?? new Set<EventListener>();
-    listeners.add(listener);
-    this.listeners.set(type, listeners);
-  }
-
-  removeEventListener(type: string, listener: EventListener): void {
-    this.listeners.get(type)?.delete(listener);
-  }
-
-  dispatch(type: string, event: Record<string, unknown>): void {
-    for (const listener of this.listeners.get(type) ?? []) {
-      listener(event as unknown as Event);
-    }
-  }
-}

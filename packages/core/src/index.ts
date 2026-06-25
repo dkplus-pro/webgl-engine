@@ -37,6 +37,7 @@ export interface SystemContext {
 }
 
 export type System = (context: SystemContext) => void;
+export type LegacySystem = (world: World, deltaTime: number) => void;
 
 export interface ScheduledSystem {
   readonly label: string;
@@ -86,10 +87,14 @@ export function createComponentType<T>(name: string): ComponentType<T> {
   return { id: Symbol(name), name, kind: "component" };
 }
 
+export const defineComponent = createComponentType;
+
 export function createResourceType<T>(name: string): ResourceType<T> {
   assertName(name, "resource");
   return { id: Symbol(name), name, kind: "resource" };
 }
+
+export const defineResource = createResourceType;
 
 export function createWorld(): World {
   return new World();
@@ -127,8 +132,18 @@ export class World {
     return this.aliveEntities.has(entity);
   }
 
+  get entityCount(): number {
+    return this.aliveEntities.size;
+  }
+
   entities(): readonly Entity[] {
     return [...this.aliveEntities].sort(compareEntity);
+  }
+
+  clear(): void {
+    this.aliveEntities.clear();
+    this.componentStores.clear();
+    this.resources.clear();
   }
 
   addComponent<T>(entity: Entity, type: ComponentType<T>, component: T): this {
@@ -163,18 +178,32 @@ export class World {
   }
 
   query<T extends readonly ComponentType<unknown>[]>(
+    types: T,
+  ): readonly Entity[];
+  query<T extends readonly ComponentType<unknown>[]>(
     ...types: T
-  ): readonly QueryResult<T>[] {
+  ): readonly QueryResult<T>[];
+  query<T extends readonly ComponentType<unknown>[]>(
+    ...input: [T] | T
+  ): readonly Entity[] | readonly QueryResult<T>[] {
+    const arrayMode = Array.isArray(input[0]);
+    const types = (
+      arrayMode ? input[0] : input
+    ) as readonly ComponentType<unknown>[];
+
     if (types.length === 0) {
-      return this.entities().map((entity) => ({
-        entity,
-        components: [] as unknown as QueryComponents<T>,
-      }));
+      return arrayMode
+        ? this.entities()
+        : this.entities().map((entity) => ({
+            entity,
+            components: [] as unknown as QueryComponents<T>,
+          }));
     }
 
     const firstType = types[0] as ComponentType<unknown>;
     const remainingTypes = types.slice(1);
     const firstStore = this.storeFor(firstType);
+    const matchingEntities: Entity[] = [];
     const results: QueryResult<T>[] = [];
 
     for (const entity of [...firstStore.keys()].sort(compareEntity)) {
@@ -195,6 +224,7 @@ export class World {
       }
 
       if (matches) {
+        matchingEntities.push(entity);
         results.push({
           entity,
           components: componentValues as QueryComponents<T>,
@@ -202,7 +232,7 @@ export class World {
       }
     }
 
-    return results;
+    return arrayMode ? matchingEntities : results;
   }
 
   setResource<T>(type: ResourceType<T>, value: T): this {
@@ -247,9 +277,18 @@ export class Schedule {
   private elapsedTime = 0;
   private stepCount = 0;
 
-  addSystem(label: string, run: System): this {
+  addSystem(label: string, run: System): this;
+  addSystem(label: string, run: LegacySystem): this;
+  addSystem(label: string, run: System | LegacySystem): this {
     assertName(label, "system");
-    this.systems.push({ label, run });
+    const wrapped: System = (context) => {
+      if (run.length >= 2) {
+        (run as LegacySystem)(context.world, context.deltaTime);
+        return;
+      }
+      (run as System)(context);
+    };
+    this.systems.push({ label, run: wrapped });
     return this;
   }
 

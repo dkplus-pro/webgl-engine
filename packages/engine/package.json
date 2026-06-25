@@ -4,7 +4,10 @@
   "description": "Phase 6 engine loop and ECS integration helpers.",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -20,6 +23,7 @@
   },
   "dependencies": {
     "@webgl-engine/core": "workspace:*",
-    "@webgl-engine/input": "workspace:*"
+    "@webgl-engine/input": "workspace:*",
+    "@webgl-engine/scene": "workspace:*"
   }
 }
